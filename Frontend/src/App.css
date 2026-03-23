@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-    --rose-900: #64242F;
-    /* borgoña */
-    --rose-700: #B44446;
-    /* rojo coral */
-    --rose-400: #FC8F8F;
-    /* salmón */
-    --rose-100: #DFD9D8;
-    /* gris rosado */
+    --rose-900: #1E293B;
+    /* slate oscuro */
+    --rose-700: #CD5700;
+    /* naranja quemado */
+    --rose-400: #F1A46A;
+    /* naranja pastel */
+    --rose-100: #E2E8F0;
+    /* slate claro */
 
-    --bg-main: var(--rose-100);
+    --bg-main: #F4F6F8;
     --bg-menu: var(--rose-400);
     --bg-button: var(--rose-700);
     --bg-button-hover: var(--rose-900);
