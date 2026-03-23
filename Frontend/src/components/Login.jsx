@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
-import logoCualtos from '../assets/logo-cualtos.png';
-import logoSijaf from '../assets/logo-sijaf.png';
+import logoCUAltos from '../assets/logo-cualtos.png';
+import logoSIJAF from '../assets/logo-sijaf.png';
 
 export default function Login() {
   const [codigo, setCodigo] = useState('');
@@ -30,7 +30,7 @@ export default function Login() {
         {/* Login */}
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
 
-          {/* Encabezado */}
+          {/* Fondo */}
           <div className="p-8 text-center relative overflow-hidden pb-4">
             <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--rose-900)' }}></div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-white"></div>
@@ -38,8 +38,8 @@ export default function Login() {
 
               {/* Logos */}
               <div className="flex justify-between items-center w-full mb-8">
-                <img src={logoCualtos} alt="CUAltos Logo" className="h-[75px] object-contain mix-blend-multiply" />
-                <img src={logoSijaf} alt="SIJAF Logo" className="h-[100px] object-contain mix-blend-multiply" />
+                <img src={logoCUAltos} alt="CUAltos Logo" className="h-[75px] object-contain mix-blend-multiply" />
+                <img src={logoSIJAF} alt="SIJAF Logo" className="h-[100px] object-contain mix-blend-multiply" />
               </div>
 
               <h1 className="text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
@@ -127,16 +127,11 @@ export default function Login() {
                   e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
                 }}
               >
-                Inicia Sesión
+                Iniciar Sesión
               </button>
             </form>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-sm font-semibold mt-12 opacity-60" style={{ color: 'var(--rose-900)' }}>
-          © 2026 Sistema Interno de Justificación de Faltas | CUAltos
-        </p>
       </div>
     </div>
   );
