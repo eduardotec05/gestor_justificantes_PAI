@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
 import logoCualtos from '../assets/logo-cualtos.png';
-import logoSijaf from '../assets/sijaf-logo.png';
+import logoSijaf from '../assets/logo-sijaf.png';
 
 export default function Login() {
   const [codigo, setCodigo] = useState('');
   const [password, setPassword] = useState('');
+
+  {/* Saludo dinámico */ }
+  const getGreeting = () => {
+    const hora = new Date().getHours();
+    if (hora < 12) return 'Buenos días';
+    if (hora < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -26,23 +34,17 @@ export default function Login() {
           <div className="p-8 text-center relative overflow-hidden pb-4">
             <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--rose-900)' }}></div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-white"></div>
-
             <div className="relative z-10">
+
               {/* Logos */}
               <div className="flex justify-between items-center w-full mb-8">
-                <img src={logoCualtos} alt="CUAltos Logo" className="h-[50px] object-contain mix-blend-multiply" />
-                <img src={logoSijaf} alt="SIJAF Logo" className="h-[50px] object-contain mix-blend-multiply" />
+                <img src={logoCualtos} alt="CUAltos Logo" className="h-[75px] object-contain mix-blend-multiply" />
+                <img src={logoSijaf} alt="SIJAF Logo" className="h-[100px] object-contain mix-blend-multiply" />
               </div>
 
-              <div className="w-16 h-16 mx-auto bg-white rounded-2xl shadow-sm border flex items-center justify-center mb-6 transform rotate-3" style={{ borderColor: 'var(--rose-400)' }}>
-                <User size={32} style={{ color: 'var(--rose-700)' }} />
-              </div>
               <h1 className="text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
-                Bienvenido
+                {getGreeting()}
               </h1>
-              <p className="font-semibold" style={{ color: 'var(--rose-700)' }}>
-                Sistema Interno de Justificación de Faltas
-              </p>
             </div>
           </div>
 
@@ -128,12 +130,6 @@ export default function Login() {
                 Inicia Sesión
               </button>
             </form>
-
-            <div className="mt-8 text-center">
-              <p className="text-sm font-medium" style={{ color: 'var(--rose-900)' }}>
-                ¿No tienes cuenta? <a href="#" className="font-bold hover:underline ml-1" style={{ color: 'var(--rose-700)' }}>Solicita acceso</a>
-              </p>
-            </div>
           </div>
         </div>
 
