@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { CircleCheckBig } from 'lucide-react';
 import SidebarCoord from '../components/SidebarCoord';
-import Notifications from '../components/Notifications';
-import ProfileMenu from '../components/ProfileMenu';
+import HeaderCoord from '../components/HeaderCoord';
 
 const getGreeting = () => {
     const hora = new Date().getHours();
@@ -31,18 +30,8 @@ export default function HomepageCoord() {
                 {/* Decorative Background Blob behind the content */}
                 <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full blur-3xl opacity-10 mix-blend-multiply pointer-events-none" style={{ backgroundColor: 'var(--rose-900)' }}></div>
 
-                {/* TOP NAVBAR */}
-                <div className="h-20 bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-6 sm:px-10 z-50 relative flex-shrink-0">
-                    {/* Top Right Actions (Notifications & Profile) */}
-                    <div className="flex items-center ml-auto">
-
-                        {/* Notification Component */}
-                        <Notifications />
-
-                        {/* User Profile Component */}
-                        <ProfileMenu />
-                    </div>
-                </div>
+                {/* HEADER */}
+                <HeaderCoord />
 
                 {/* PAGE CONTENT */}
                 <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6">
