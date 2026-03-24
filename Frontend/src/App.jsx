@@ -1,11 +1,12 @@
 import React from 'react';
-import Login from './components/Login';
+import Login from './pages/Login.jsx';
 import './App.css';
+import HomepageCoord from './pages/HomepageCoord.jsx';
 
 function App() {
   return (
     <>
-      <Login />
+      <HomepageCoord />
     </>
   );
 }
