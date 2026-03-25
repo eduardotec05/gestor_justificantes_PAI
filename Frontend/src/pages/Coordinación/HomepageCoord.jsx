@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CircleCheckBig } from 'lucide-react';
-import SidebarCoord from '../components/SidebarCoord';
-import HeaderCoord from '../components/HeaderCoord';
+import SidebarCoord from '../../components/SidebarCoord';
+import HeaderCoord from '../../components/HeaderCoord';
 
 const getGreeting = () => {
     const hora = new Date().getHours();

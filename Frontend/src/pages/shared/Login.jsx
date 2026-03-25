@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
-import logoCUAltos from '../assets/logo-cualtos.png';
-import logoSIJAF from '../assets/logo-sijaf.png';
+import logoCUAltos from '../../assets/logo-cualtos.png';
+import logoSIJAF from '../../assets/logo-sijaf.png';
 
 export default function Login() {
   const [codigo, setCodigo] = useState('');
