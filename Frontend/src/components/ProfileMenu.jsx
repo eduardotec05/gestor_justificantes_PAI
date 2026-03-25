@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { CircleUserRound, User, Settings, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const navigate = useNavigate();
 
     return (
         <div className="relative">
@@ -19,7 +21,13 @@ export default function ProfileMenu() {
             {showProfileMenu && (
                 <div className="absolute top-14 right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 transform origin-top-right transition-all">
                     <div className="p-2">
-                        <div className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-colors text-gray-700 hover:text-[var(--rose-700)]">
+                        <div 
+                            onClick={() => {
+                                setShowProfileMenu(false);
+                                navigate('/profile');
+                            }} 
+                            className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-colors text-gray-700 hover:text-[var(--rose-700)]"
+                        >
                             <User size={18} strokeWidth={2} />
                             <span className="text-sm font-semibold">Mi Perfil</span>
                         </div>
@@ -29,7 +37,13 @@ export default function ProfileMenu() {
                         </div>
                     </div>
                     <div className="p-2 border-t border-gray-100">
-                        <div className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-colors text-red-600">
+                        <div 
+                            onClick={() => {
+                                setShowProfileMenu(false);
+                                navigate('/login');
+                            }}
+                            className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-colors text-red-600"
+                        >
                             <LogOut size={18} strokeWidth={2} />
                             <span className="text-sm font-bold">Cerrar Sesión</span>
                         </div>

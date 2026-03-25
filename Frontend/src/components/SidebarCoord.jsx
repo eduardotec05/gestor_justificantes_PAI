@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { LayoutDashboard, FileText, BarChart2, ChevronDown, ChevronLeft, Menu } from 'lucide-react';
 import logoCUAltos from '../assets/logo-cualtos.png';
 import logoSIJAF from '../assets/logo-sijaf.png';
+import { useNavigate } from 'react-router-dom';
 
 export default function SidebarCoord() {
+    const navigate = useNavigate();
     const [isSidebarOpen, setSidebarOpen] = useState(true);
     const [isSolicitudesOpen, setSolicitudesOpen] = useState(true);
 
@@ -30,6 +32,7 @@ export default function SidebarCoord() {
 
                 {/* Inicio */}
                 <div
+                    onClick={() => navigate('/home-coord')}
                     className="flex items-center px-3 py-3 rounded-xl cursor-pointer transition-all hover:scale-[1.02] shadow-sm"
                     style={{ backgroundColor: 'var(--rose-700)', color: 'white' }}
                 >
@@ -58,7 +61,10 @@ export default function SidebarCoord() {
                     {/* Submenú de Solicitudes */}
                     {isSidebarOpen && isSolicitudesOpen && (
                         <div className="mt-2 ml-5 pl-4 border-l-2 border-gray-100 space-y-1">
-                            <div className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 rounded-lg cursor-pointer transition-colors">
+                            <div 
+                                onClick={() => navigate('/pending-requests')}
+                                className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
+                            >
                                 Pendientes
                             </div>
                             <div className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 rounded-lg cursor-pointer transition-colors">

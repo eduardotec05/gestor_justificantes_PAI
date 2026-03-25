@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import logoCUAltos from '../../assets/logo-cualtos.png';
 import logoSIJAF from '../../assets/logo-sijaf.png';
 
 export default function Login() {
+  const navigate = useNavigate();
   const [codigo, setCodigo] = useState('');
   const [password, setPassword] = useState('');
 
@@ -128,6 +130,9 @@ export default function Login() {
                 }}
               >
                 Iniciar Sesión
+              </button>
+              <button onClick={() => navigate('/home-coord')}>
+                Prueba
               </button>
             </form>
           </div>

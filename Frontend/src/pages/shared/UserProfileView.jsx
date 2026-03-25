@@ -2,15 +2,17 @@ import React from 'react';
 import HeaderCoord from '../../components/HeaderCoord';
 import SidebarCoord from '../../components/SidebarCoord';
 import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function UserProfileView() {
+    const navigate = useNavigate();
     // Datos simulados (mock data)
     const userData = {
         nombre: "Miguel Ángel",
         apellidos: "Sanabria Valdéz",
         codigo: "218934567",
         carrera: "Ingeniería en Computación",
-        correo: "miguel.sanabria@alumnos.udg.mx",
+        correo: "miguel.sanabria1234@cualtos.udg.mx",
         zonaHoraria: "América/Mexico_City (GMT-6)",
         rol: "Coordinador"
     };
@@ -75,12 +77,12 @@ export default function UserProfileView() {
 
                                     {/* Correo Electrónico */}
                                     <div className="bg-gray-50/50 p-6 rounded-2xl border border-gray-100 flex items-start space-x-4 hover:border-[var(--rose-700)] transition-colors group">
-                                        <div className="p-3 bg-white rounded-xl shadow-sm text-gray-500 group-hover:scale-110 transition-transform">
+                                        <div className="p-3 bg-white rounded-xl shadow-sm text-gray-500 group-hover:scale-110 transition-transform flex-shrink-0">
                                             <Mail size={24} className="text-[var(--rose-700)]" />
                                         </div>
-                                        <div>
+                                        <div className="flex-1 min-w-0">
                                             <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Correo Electrónico</p>
-                                            <p className="text-lg font-bold text-gray-800">{userData.correo}</p>
+                                            <p className="text-lg font-bold text-gray-800 break-all" title={userData.correo}>{userData.correo}</p>
                                         </div>
                                     </div>
 
