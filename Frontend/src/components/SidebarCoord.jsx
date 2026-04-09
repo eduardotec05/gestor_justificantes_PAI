@@ -67,7 +67,10 @@ export default function SidebarCoord() {
                             >
                                 Pendientes
                             </div>
-                            <div className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 rounded-lg cursor-pointer transition-colors">
+                            <div 
+                                onClick={() => navigate('/checked-requests')}
+                                className="px-4 py-2 text-sm font-semibold text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 rounded-lg cursor-pointer transition-colors"
+                            >
                                 Revisadas
                             </div>
                         </div>
@@ -75,7 +78,10 @@ export default function SidebarCoord() {
                 </div>
 
                 {/* Estadísticas */}
-                <div className="flex items-center px-3 py-3 rounded-xl cursor-pointer text-gray-600 hover:bg-gray-50 hover:text-[var(--rose-700)] transition-colors group">
+                <div 
+                    onClick={() => navigate('/stats')}
+                    className="flex items-center px-3 py-3 rounded-xl cursor-pointer text-gray-600 hover:bg-gray-50 hover:text-[var(--rose-700)] transition-colors group"
+                >
                     <BarChart2 size={22} className="min-w-[22px] group-hover:scale-110 transition-transform" />
                     {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Estadísticas</span>}
                 </div>
