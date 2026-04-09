@@ -1,0 +1,25 @@
+{
+  "name": "gestor_justificantes_pai",
+  "version": "1.0.0",
+  "description": "Sistema web para la gestión de justificantes académicos en el Centro Universitario de los Altos (CUAltos), diseñado para optimizar el proceso de revisión y control de faltas para estudiantes de nuevo ingreso.",
+  "main": "db.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eduardotec05/Gestor_Justificantes_PAI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/eduardotec05/Gestor_Justificantes_PAI/issues"
+  },
+  "homepage": "https://github.com/eduardotec05/Gestor_Justificantes_PAI#readme",
+  "dependencies": {
+    "mongodb": "^7.1.1"
+  }
+}
