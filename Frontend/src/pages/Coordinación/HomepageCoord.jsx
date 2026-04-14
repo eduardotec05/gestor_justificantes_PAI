@@ -34,7 +34,7 @@ export default function HomepageCoord() {
                 <HeaderCoord />
 
                 {/* PAGE CONTENT */}
-                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6">
+                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 pb-24 md:pb-8">
                     <div className="w-full max-w-5xl mx-auto space-y-6">
                         {/* Main Card inside Dashboard */}
                         <div className="bg-white rounded-3xl shadow-xl border border-white/40 p-10 md:p-16 flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden">
