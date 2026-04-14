@@ -121,31 +121,92 @@ export default function StatsView() {
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                             
                             {/* Panel Izquierdo: Motivos Frecuentes */}
-                            <div className="bg-white p-8 rounded-3xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-100">
+                            <div className="bg-white p-8 rounded-3xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-gray-100 flex flex-col h-full">
                                 <div className="flex items-center justify-between mb-8">
                                     <div>
                                         <h3 className="text-xl font-bold text-gray-900 tracking-tight">Motivos Frecuentes</h3>
-                                        <p className="text-sm text-gray-500 font-medium">Causas principales de justificación de inasistencia</p>
+                                        <p className="text-sm text-gray-500 font-medium">Causas principales</p>
                                     </div>
                                     <div className="p-2.5 bg-rose-50 rounded-xl">
                                         <AlertCircle className="w-6 h-6 text-[var(--rose-700)]" />
                                     </div>
                                 </div>
-                                <div className="space-y-6">
-                                    {stats.motivos.map((motivo, i) => (
-                                        <div key={i}>
-                                            <div className="flex justify-between items-center mb-2.5">
-                                                <span className="text-sm font-bold text-gray-700">{motivo.motivo}</span>
-                                                <span className="text-sm font-extrabold text-gray-900 bg-gray-50 px-2 py-0.5 rounded-md">{motivo.porcentaje}%</span>
-                                            </div>
-                                            <div className="w-full bg-gray-100 rounded-full h-3.5 overflow-hidden">
-                                                <div 
-                                                    className={`h-full rounded-full ${motivo.color} animate-pulse shadow-sm`} 
-                                                    style={{ width: `${motivo.porcentaje}%` }}
-                                                ></div>
-                                            </div>
+                                <div className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-6">
+                                    {/* Donut Chart SVG */}
+                                    <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0">
+                                        {(() => {
+                                            let cumulativePercent = 0;
+                                            const colors = ['var(--rose-700)', '#10b981', '#3b82f6', '#f59e0b']; 
+                                            
+                                            return (
+                                                <svg viewBox="0 0 36 36" className="w-full h-full transform -rotate-90 drop-shadow-sm">
+                                                    <circle
+                                                        cx="18"
+                                                        cy="18"
+                                                        r="15.915"
+                                                        fill="none"
+                                                        stroke="#f8fafc"
+                                                        strokeWidth="4"
+                                                    />
+                                                    {stats.motivos.map((motivo, index) => {
+                                                        const dashOffset = -cumulativePercent;
+                                                        cumulativePercent += motivo.porcentaje;
+                                                        const gap = stats.motivos.length > 1 ? 2 : 0; // 2% gap
+                                                        const L = Math.max(0, motivo.porcentaje - gap);
+                                                        const dashArray = `${L} ${100 - L}`;
+                                                        
+                                                        return (
+                                                            <circle 
+                                                                key={index}
+                                                                stroke={colors[index % colors.length]}
+                                                                strokeWidth="5"
+                                                                strokeDasharray={dashArray}
+                                                                strokeDashoffset={dashOffset}
+                                                                strokeLinecap="round"
+                                                                fill="none"
+                                                                cx="18"
+                                                                cy="18"
+                                                                r="15.915"
+                                                                className="transition-all duration-1000 ease-out hover:opacity-80"
+                                                            />
+                                                        );
+                                                    })}
+                                                </svg>
+                                            );
+                                        })()}
+                                        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                            <span className="text-2xl font-extrabold text-gray-900 inline-block">
+                                                {stats.total}
+                                            </span>
+                                            <span className="text-[10px] font-bold text-gray-400 mt-0.5 uppercase tracking-widest">
+                                                Registros
+                                            </span>
                                         </div>
-                                    ))}
+                                    </div>
+
+                                    {/* Legend Details */}
+                                    <div className="flex flex-col gap-3 w-full lg:w-auto flex-1 justify-center">
+                                        {stats.motivos.map((motivo, index) => {
+                                            const bgColors = ['bg-[var(--rose-700)]', 'bg-emerald-500', 'bg-blue-500', 'bg-amber-500'];
+                                            const textColors = ['text-[var(--rose-700)]', 'text-emerald-600', 'text-blue-600', 'text-amber-600'];
+                                            return (
+                                                <div key={index} className="flex items-center gap-3 bg-gray-50/70 p-3.5 rounded-2xl hover:bg-white hover:shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] transition-all border border-transparent hover:border-gray-200">
+                                                    <div className={`w-3.5 h-3.5 rounded-full ${bgColors[index % bgColors.length]} shadow-sm shrink-0`} />
+                                                    <div className="flex-1 min-w-0">
+                                                        <h4 className="text-sm font-bold text-gray-700 truncate">{motivo.motivo}</h4>
+                                                    </div>
+                                                    <div className="text-right flex flex-col items-end">
+                                                        <span className={`text-base font-extrabold ${textColors[index % textColors.length]}`}>
+                                                            {motivo.porcentaje}%
+                                                        </span>
+                                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">
+                                                            {Math.round((motivo.porcentaje * stats.total) / 100)} docs
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
                                 </div>
                             </div>
 
