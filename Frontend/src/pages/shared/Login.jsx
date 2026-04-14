@@ -131,9 +131,6 @@ export default function Login() {
               >
                 Iniciar Sesión
               </button>
-              <button onClick={() => navigate('/home-coord')}>
-                Prueba
-              </button>
             </form>
           </div>
         </div>
