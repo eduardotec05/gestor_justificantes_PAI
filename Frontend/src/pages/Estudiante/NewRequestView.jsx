@@ -81,7 +81,7 @@ export default function NewRequestView() {
 
                 <HeaderStudent />
 
-                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 relative custom-scrollbar">
+                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 relative custom-scrollbar pb-24 md:pb-8">
                     <div className="w-full max-w-4xl mx-auto">
                         <div className="mb-8">
                             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--rose-950)' }}>

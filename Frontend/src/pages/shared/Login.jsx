@@ -30,21 +30,21 @@ export default function Login() {
       <div className="w-full max-w-md relative z-10">
 
         {/* Login */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0">
 
           {/* Fondo */}
-          <div className="p-8 text-center relative overflow-hidden pb-4">
+          <div className="p-6 md:p-8 text-center relative overflow-hidden pb-4">
             <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--rose-900)' }}></div>
             <div className="absolute inset-0 bg-gradient-to-b from-transparent to-white"></div>
             <div className="relative z-10">
 
               {/* Logos */}
-              <div className="flex justify-between items-center w-full mb-8">
-                <img src={logoCUAltos} alt="CUAltos Logo" className="h-[75px] object-contain mix-blend-multiply" />
-                <img src={logoSIJAF} alt="SIJAF Logo" className="h-[100px] object-contain mix-blend-multiply" />
+              <div className="flex justify-between items-center w-full mb-6 md:mb-8">
+                <img src={logoCUAltos} alt="CUAltos Logo" className="h-[60px] md:h-[75px] object-contain mix-blend-multiply" />
+                <img src={logoSIJAF} alt="SIJAF Logo" className="h-[80px] md:h-[100px] object-contain mix-blend-multiply" />
               </div>
 
-              <h1 className="text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
+              <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
                 {getGreeting()}
               </h1>
             </div>
