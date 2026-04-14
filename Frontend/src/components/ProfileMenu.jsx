@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CircleUserRound, User, Settings, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [avatar, setAvatar] = useState(localStorage.getItem('profileImage') || null);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const updateAvatar = () => {
+            setAvatar(localStorage.getItem('profileImage') || null);
+        };
+        window.addEventListener('profileImageChanged', updateAvatar);
+        return () => window.removeEventListener('profileImageChanged', updateAvatar);
+    }, []);
 
     return (
         <div className="relative">
@@ -12,8 +21,12 @@ export default function ProfileMenu() {
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
                 className='flex items-center space-x-4 cursor-pointer hover:opacity-80 transition-opacity border-l border-gray-200 pl-4'
             >
-                <div className="p-2.5 rounded-full shadow-sm" style={{ backgroundColor: 'var(--rose-50)', color: 'var(--rose-900)' }}>
-                    <CircleUserRound size={26} strokeWidth={2} />
+                <div className="p-0.5 rounded-full shadow-sm flex items-center justify-center overflow-hidden w-11 h-11 border-2" style={{ backgroundColor: 'var(--rose-50)', borderColor: 'var(--rose-200)', color: 'var(--rose-900)' }}>
+                    {avatar ? (
+                        <img src={avatar} alt="User Avatar" className="w-full h-full object-cover rounded-full" />
+                    ) : (
+                        <CircleUserRound size={26} strokeWidth={2} />
+                    )}
                 </div>
             </div>
 
@@ -24,7 +37,11 @@ export default function ProfileMenu() {
                         <div 
                             onClick={() => {
                                 setShowProfileMenu(false);
-                                navigate('/profile');
+                                const isCoord = window.location.pathname.includes('coord') || 
+                                                window.location.pathname.includes('pending') || 
+                                                window.location.pathname.includes('checked') || 
+                                                window.location.pathname.includes('stats');
+                                navigate('/profile', { state: { role: isCoord ? 'coordinator' : 'student' } });
                             }} 
                             className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-colors text-gray-700 hover:text-[var(--rose-700)]"
                         >
