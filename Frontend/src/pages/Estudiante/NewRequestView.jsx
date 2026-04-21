@@ -1,0 +1,255 @@
+import React, { useState, useRef } from 'react';
+import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2 } from 'lucide-react';
+import SidebarStudent from '../../components/SidebarStudent';
+import HeaderStudent from '../../components/HeaderStudent';
+
+export default function NewRequestView() {
+    const fileInputRef = useRef(null);
+    const [formData, setFormData] = useState({
+        motivo: '',
+        fecha: '',
+        justificacion: '',
+        documento: null
+    });
+    const [isDragging, setIsDragging] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitStatus, setSubmitStatus] = useState(null);
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleFileChange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+            handleValidFile(e.target.files[0]);
+        }
+    };
+
+    const handleValidFile = (file) => {
+        if (file.type === 'application/pdf') {
+            setFormData(prev => ({ ...prev, documento: file }));
+        } else {
+            alert('Formato no válido. Por favor, sube únicamente archivos PDF.');
+        }
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        setIsDragging(false);
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleValidFile(e.dataTransfer.files[0]);
+        }
+    };
+
+    const removeFile = () => {
+        setFormData(prev => ({ ...prev, documento: null }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setTimeout(() => {
+            setIsSubmitting(false);
+            setSubmitStatus('success');
+            setTimeout(() => {
+                setSubmitStatus(null);
+                setFormData({ motivo: '', fecha: '', justificacion: '', documento: null });
+            }, 3000);
+        }, 1500);
+    };
+
+    return (
+        <div className="flex h-screen font-sans transition-colors duration-500 overflow-hidden" style={{ backgroundColor: 'var(--bg-main)' }}>
+            <SidebarStudent />
+            <div className="flex-1 flex flex-col relative z-10 w-full">
+                <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none" style={{ backgroundColor: 'var(--rose-600)' }}></div>
+                <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full blur-[120px] opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundColor: 'var(--rose-900)' }}></div>
+
+                <HeaderStudent />
+
+                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 relative custom-scrollbar pb-24 md:pb-8">
+                    <div className="w-full max-w-4xl mx-auto">
+                        <div className="mb-8">
+                            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--rose-950)' }}>
+                                Nueva Solicitud
+                            </h1>
+                            <p className="text-gray-500 text-lg font-medium max-w-2xl">
+                                Completa el formulario de manera clara y adjunta la evidencia correspondiente en formato PDF.
+                            </p>
+                        </div>
+
+                        <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-xl shadow-rose-900/5 border border-white/60 p-8 md:p-12 relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[var(--rose-500)] to-[var(--rose-800)]"></div>
+
+                            {submitStatus === 'success' && (
+                                <div className="mb-8 flex items-center gap-3 p-4 bg-green-50 border border-green-200 text-green-800 rounded-2xl">
+                                    <CheckCircle className="text-green-600" />
+                                    <span className="font-semibold text-lg">¡Solicitud enviada correctamente!</span>
+                                </div>
+                            )}
+
+                            <form onSubmit={handleSubmit} className="space-y-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-3">
+                                        <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
+                                            <Info size={16} className="text-[var(--rose-700)]" />
+                                            Motivo de Solicitud
+                                        </label>
+                                        <div className="relative">
+                                            <select 
+                                                name="motivo"
+                                                value={formData.motivo}
+                                                onChange={handleInputChange}
+                                                required
+                                                className="w-full appearance-none bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
+                                            >
+                                                <option value="" disabled>Selecciona un motivo...</option>
+                                                <option value="enfermedad">Enfermedad</option>
+                                                <option value="causas_academicas">Causas Académicas</option>
+                                                <option value="asuntos_personales">Asuntos Personales</option>
+                                                <option value="participacion_eventos">Participación en Eventos</option>
+                                                <option value="otro">Otro</option>
+                                            </select>
+                                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-gray-500">
+                                                <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-3">
+                                        <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
+                                            <Calendar size={16} className="text-[var(--rose-700)]" />
+                                            Fecha de Expedición
+                                        </label>
+                                        <input 
+                                            type="date" 
+                                            name="fecha"
+                                            value={formData.fecha}
+                                            onChange={handleInputChange}
+                                            required
+                                            className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
+                                        <FileText size={16} className="text-[var(--rose-700)]" />
+                                        Justificación Detallada
+                                    </label>
+                                    <textarea 
+                                        name="justificacion"
+                                        value={formData.justificacion}
+                                        onChange={handleInputChange}
+                                        required
+                                        rows="4"
+                                        placeholder="Describe a detalle el motivo de tu solicitud. Por favor sé claro y conciso."
+                                        className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium resize-none shadow-inner"
+                                    ></textarea>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label className="flex items-center justify-between text-sm uppercase tracking-widest font-bold text-gray-600">
+                                        <span className="flex items-center gap-2">
+                                            <ShieldAlert size={16} className="text-[var(--rose-700)]" />
+                                            Evidencia Documental (Solo PDF)
+                                        </span>
+                                    </label>
+                                    
+                                    {!formData.documento ? (
+                                        <div 
+                                            className={`relative flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-3xl transition-all duration-300 group cursor-pointer
+                                                ${isDragging ? 'border-[var(--rose-500)] bg-[var(--rose-50)] scale-[0.99]' : 'border-gray-300 bg-gray-50/30 hover:bg-white hover:border-[var(--rose-400)]'}
+                                            `}
+                                            onDragOver={handleDragOver}
+                                            onDragLeave={handleDragLeave}
+                                            onDrop={handleDrop}
+                                            onClick={() => fileInputRef.current?.click()}
+                                        >
+                                            <input 
+                                                type="file" 
+                                                ref={fileInputRef}
+                                                onChange={handleFileChange}
+                                                accept=".pdf,application/pdf" 
+                                                className="hidden" 
+                                            />
+                                            
+                                            <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-4 transition-transform duration-500 group-hover:-translate-y-2
+                                                ${isDragging ? 'bg-[var(--rose-200)] text-[var(--rose-700)]' : 'bg-rose-100 text-[var(--rose-600)]'}
+                                            `}>
+                                                <UploadCloud size={40} strokeWidth={1.5} />
+                                            </div>
+                                            
+                                            <h4 className="text-xl font-bold text-gray-800 mb-2">Haz clic para subir o arrastra tu archivo</h4>
+                                            <p className="text-gray-500 font-medium pb-2">Tamaño máximo recomendado: 10MB.</p>
+                                        </div>
+                                    ) : (
+                                        <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 group">
+                                            <div className="flex items-center gap-4 w-full overflow-hidden">
+                                                <div className="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center shrink-0">
+                                                    <File size={28} />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="font-bold text-gray-800 text-lg truncate">{formData.documento.name}</p>
+                                                    <p className="text-gray-500 font-medium text-sm">
+                                                        {(formData.documento.size / (1024 * 1024)).toFixed(2)} MB • PDF Document
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <button 
+                                                type="button" 
+                                                onClick={removeFile}
+                                                className="shrink-0 flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 transition-colors border border-red-100"
+                                            >
+                                                <X size={18} />
+                                                Quitar archivo
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="pt-6 mt-8 border-t border-gray-100 flex justify-end">
+                                    <button 
+                                        type="submit" 
+                                        disabled={isSubmitting || !formData.motivo || !formData.fecha || !formData.justificacion || !formData.documento}
+                                        className={`relative overflow-hidden px-10 py-4 rounded-2xl font-bold text-lg text-white transition-all shadow-lg flex items-center gap-3
+                                            ${(isSubmitting || !formData.motivo || !formData.fecha || !formData.justificacion || !formData.documento) 
+                                                ? 'bg-gray-300 text-gray-500 shadow-none cursor-not-allowed' 
+                                                : 'bg-gradient-to-r from-[var(--rose-600)] to-[var(--rose-800)] hover:shadow-rose-900/40 hover:-translate-y-1 hover:brightness-110 active:scale-95'
+                                            }`}
+                                    >
+                                        {isSubmitting ? (
+                                            <>
+                                                <Loader2 size={24} className="animate-spin" />
+                                                Procesando...
+                                            </>
+                                        ) : (
+                                            <>
+                                                Enviar Solicitud
+                                                <CheckCircle size={24} />
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}

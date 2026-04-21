@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import { Lock, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import logoCUAltos from '../../assets/logo-cualtos.png';
+import logoSIJAF from '../../assets/logo-sijaf.png';
+
+export default function Login() {
+  const navigate = useNavigate();
+  const [codigo, setCodigo] = useState('');
+  const [password, setPassword] = useState('');
+
+  {/* Saludo dinámico */ }
+  const getGreeting = () => {
+    const hora = new Date().getHours();
+    if (hora < 12) return 'Buenos días';
+    if (hora < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    console.log('Intento de login con:', { codigo, password });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 transition-colors duration-500 overflow-hidden relative" style={{ backgroundColor: 'var(--bg-main)' }}>
+      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 rounded-full blur-3xl opacity-40 mix-blend-multiply" style={{ backgroundColor: 'var(--rose-400)' }}></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 rounded-full blur-3xl opacity-30 mix-blend-multiply" style={{ backgroundColor: 'var(--rose-900)' }}></div>
+
+      <div className="w-full max-w-md relative z-10">
+
+        {/* Login */}
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0">
+
+          {/* Fondo */}
+          <div className="p-6 md:p-8 text-center relative overflow-hidden pb-4">
+            <div className="absolute inset-0 opacity-10" style={{ backgroundColor: 'var(--rose-900)' }}></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-white"></div>
+            <div className="relative z-10">
+
+              {/* Logos */}
+              <div className="flex justify-between items-center w-full mb-6 md:mb-8">
+                <img src={logoCUAltos} alt="CUAltos Logo" className="h-[60px] md:h-[75px] object-contain mix-blend-multiply" />
+                <img src={logoSIJAF} alt="SIJAF Logo" className="h-[80px] md:h-[100px] object-contain mix-blend-multiply" />
+              </div>
+
+              <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
+                {getGreeting()}
+              </h1>
+            </div>
+          </div>
+
+          <div className="px-8 pb-8 pt-2">
+            <form onSubmit={handleLogin} className="space-y-5">
+
+              {/* Input */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
+                  Código de Estudiante
+                </label>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <User size={18} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
+                  </div>
+                  <input
+                    type="text"
+                    value={codigo}
+                    onChange={(e) => setCodigo(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
+                    style={{
+                      backgroundColor: 'rgba(223, 217, 216, 0.4)',
+                      borderColor: 'transparent',
+                      color: 'var(--rose-900)'
+                    }}
+                    placeholder="Código de Estudiante"
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Input Contraseña */}
+              <div className="space-y-1.5 pt-2">
+                <div className="flex justify-between items-center ml-1">
+                  <label className="text-sm font-bold block" style={{ color: 'var(--rose-900)' }}>
+                    Contraseña
+                  </label>
+                  <a href="#" className="text-xs font-bold hover:underline transition-all" style={{ color: 'var(--rose-700)' }}>
+                    ¿Olvidaste tu contraseña?
+                  </a>
+                </div>
+                <div className="relative group">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Lock size={18} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
+                  </div>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
+                    style={{
+                      backgroundColor: 'rgba(223, 217, 216, 0.4)',
+                      borderColor: 'transparent',
+                      color: 'var(--rose-900)'
+                    }}
+                    placeholder="••••••••"
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Botón Principal */}
+              <button
+                type="submit"
+                className="w-full py-4 rounded-xl font-bold text-white shadow-md transition-all mt-6 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--rose-700)',
+                  transform: 'translateY(0)',
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(100, 36, 47, 0.2)';
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+                }}
+              >
+                Iniciar Sesión
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
