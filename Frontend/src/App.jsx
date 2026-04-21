@@ -2,15 +2,15 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/shared/Login.jsx';
 import './App.css';
-import PendingReqView from './pages/Coordinación/PendingReqView.jsx';
-import CheckedReqView from './pages/Coordinación/CheckedReqView.jsx';
-import StatsView from './pages/Coordinación/StatsView.jsx';
-import HomepageCoord from './pages/Coordinación/HomepageCoord.jsx';
-import HomepageStudent from './pages/Estudiante/HomepageStudent.jsx';
-import StudentsReq from './pages/Estudiante/StudentsReq.jsx';
+import PendingReqView from './pages/coordinacion/PendingReqView.jsx';
+import CheckedReqView from './pages/coordinacion/CheckedReqView.jsx';
+import StatsView from './pages/coordinacion/StatsView.jsx';
+import HomepageCoord from './pages/coordinacion/HomepageCoord.jsx';
+import HomepageStudent from './pages/estudiante/HomepageStudent.jsx';
+import StudentsReq from './pages/estudiante/StudentsReq.jsx';
 import UserProfileView from './pages/shared/UserProfileView.jsx';
 import ProfileMenu from './components/ProfileMenu.jsx';
-import NewRequestView from './pages/Estudiante/NewRequestView.jsx';
+import NewRequestView from './pages/estudiante/NewRequestView.jsx';
 import NotificationsView from './pages/shared/NotificationsView.jsx';
 
 function App() {
