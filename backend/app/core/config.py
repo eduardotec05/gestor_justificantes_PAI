@@ -1,0 +1,41 @@
+"""
+Configuración central de la aplicación.
+Lee todas las variables de entorno desde el archivo .env.
+"""
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from functools import lru_cache
+
+
+class Settings(BaseSettings):
+    # MongoDB
+    mongo_uri: str = "mongodb://localhost:27017"
+    mongo_db_name: str = "GestionJustificantes"
+
+    # JWT
+    secret_key: str = "CAMBIA_ESTA_CLAVE"
+    algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
+    refresh_token_expire_days: int = 7
+
+    # App
+    app_env: str = "development"
+    cors_origins: str = "http://localhost:5173"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+    )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",")]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings: Settings = get_settings()
