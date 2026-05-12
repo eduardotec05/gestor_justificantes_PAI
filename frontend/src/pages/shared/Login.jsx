@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import logoCUAltos from '../../assets/logo-cualtos.png';
 import logoSIJAF from '../../assets/logo-sijaf.png';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { login, user } = useAuth();
   const [codigo, setCodigo] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  // Redirigir automáticamente si ya está logueado
+  if (user) {
+    return <Navigate to={user.rol === 'estudiante' ? '/home-student' : '/home-coord'} replace />;
+  }
 
   {/* Saludo dinámico */ }
   const getGreeting = () => {
@@ -17,9 +26,23 @@ export default function Login() {
     return 'Buenas noches';
   }
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log('Intento de login con:', { codigo, password });
+    setError('');
+    setLoading(true);
+
+    const result = await login(codigo, password);
+    
+    if (result.success) {
+      if (result.role === 'estudiante') {
+        navigate('/home-student');
+      } else {
+        navigate('/home-coord');
+      }
+    } else {
+      setError(result.message || "Credenciales incorrectas");
+    }
+    setLoading(false);
   };
 
   return (
@@ -47,6 +70,12 @@ export default function Login() {
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
                 {getGreeting()}
               </h1>
+              
+              {error && (
+                <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm font-semibold border border-red-200">
+                  {error}
+                </div>
+              )}
             </div>
           </div>
 
@@ -115,21 +144,26 @@ export default function Login() {
               {/* Botón Principal */}
               <button
                 type="submit"
-                className="w-full py-4 rounded-xl font-bold text-white shadow-md transition-all mt-6 cursor-pointer"
+                disabled={loading}
+                className="w-full py-4 rounded-xl font-bold text-white shadow-md transition-all mt-6 cursor-pointer disabled:opacity-70"
                 style={{
                   backgroundColor: 'var(--rose-700)',
                   transform: 'translateY(0)',
                 }}
                 onMouseOver={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(100, 36, 47, 0.2)';
+                  if (!loading) {
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(100, 36, 47, 0.2)';
+                  }
                 }}
                 onMouseOut={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+                  if (!loading) {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+                  }
                 }}
               >
-                Iniciar Sesión
+                {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
               </button>
             </form>
           </div>

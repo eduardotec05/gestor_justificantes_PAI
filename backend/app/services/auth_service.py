@@ -119,8 +119,13 @@ async def register_user(data: RegisterRequest, db: AsyncIOMotorDatabase) -> Toke
 async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
     col = db["usuarios"]
 
-    # 1. Buscar usuario por email
-    doc = await col.find_one({"email": data.email})
+    # 1. Buscar usuario por email o código
+    doc = await col.find_one({
+        "$or": [
+            {"email": data.identificador},
+            {"codigo_estudiante": data.identificador}
+        ]
+    })
     if not doc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
