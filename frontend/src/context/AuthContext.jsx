@@ -49,6 +49,29 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const registerUser = async (userData) => {
+    try {
+      const response = await api.post('/auth/register', userData);
+      const { access_token, refresh_token, usuario } = response.data;
+      
+      localStorage.setItem('access_token', access_token);
+      localStorage.setItem('refresh_token', refresh_token);
+      setUser(usuario);
+      return { success: true, role: usuario.rol };
+    } catch (error) {
+      console.error("Error en registro:", error);
+      let message = "Error de conexión";
+      if (error.response?.data?.detail) {
+        if (typeof error.response.data.detail === 'string') {
+          message = error.response.data.detail;
+        } else if (Array.isArray(error.response.data.detail)) {
+          message = error.response.data.detail.map(err => err.msg).join(', ');
+        }
+      }
+      return { success: false, message };
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
@@ -56,7 +79,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, registerUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

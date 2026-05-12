@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, User } from 'lucide-react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoCUAltos from '../../assets/logo-cualtos.png';
 import logoSIJAF from '../../assets/logo-sijaf.png';
@@ -165,6 +165,14 @@ export default function Login() {
               >
                 {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
               </button>
+              <div className="text-center mt-4 pb-2">
+                <span className="text-sm font-medium" style={{ color: 'var(--rose-900)' }}>
+                  ¿No tienes cuenta?{' '}
+                </span>
+                <Link to="/register" className="text-sm font-bold hover:underline transition-all" style={{ color: 'var(--rose-700)' }}>
+                  Regístrate aquí
+                </Link>
+              </div>
             </form>
           </div>
         </div>
