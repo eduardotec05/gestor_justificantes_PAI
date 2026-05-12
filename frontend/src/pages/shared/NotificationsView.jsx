@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import HeaderCoord from '../../components/HeaderCoord';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderStudent from '../../components/HeaderStudent';
 import SidebarStudent from '../../components/SidebarStudent';
-import { Bell, BellRing, Check, Clock } from 'lucide-react';
+import { Bell, BellRing, Check, Clock, XCircle, Info } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import api from '../../api/axios';
 
 export default function NotificationsView() {
     const location = useLocation();
@@ -14,43 +15,83 @@ export default function NotificationsView() {
         localStorage.setItem('userRole', roleFromState);
     }
     const role = roleFromState || localStorage.getItem('userRole') || 'student';
-    const isStudent = role === 'student';
+    const isStudent = role === 'estudiante' || role === 'student'; // Permitimos ambos por precaucion
 
-    const notificationsList = isStudent ? [
-        {
-            id: 1,
-            title: "Respuesta de Coordinación",
-            body: "Tu reporte de justificante por motivos de salud ha sido aprobado.",
-            time: "Hace 2 horas",
-            type: "success",
-            read: false
-        },
-        {
-            id: 2,
-            title: "Recordatorio",
-            body: "Asegúrate de subir el comprobante original en tu próxima solicitud como se detalla en el reglamento.",
-            time: "Ayer",
-            type: "info",
-            read: true
-        }
-    ] : [
-        {
-            id: 1,
-            title: "Nueva solicitud recibida",
-            body: "El alumno Juan Pérez ha enviado un justificante médico para su validación.",
-            time: "Hace 5 minutos",
-            type: "pending",
-            read: false
-        },
-        {
-            id: 2,
-            title: "Justificante actualizado",
-            body: "Has aprobado exitosamente el justificante de la alumna María Garcia.",
-            time: "Hace 3 horas",
-            type: "success",
-            read: true
-        }
-    ];
+    const [notifications, setNotifications] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    const getTimeAgo = (dateString) => {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffSecs = Math.floor(diffMs / 1000);
+        const diffMins = Math.floor(diffSecs / 60);
+        const diffHours = Math.floor(diffMins / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        if (diffSecs < 60) return 'Hace un momento';
+        if (diffMins < 60) return `Hace ${diffMins} min`;
+        if (diffHours < 24) return `Hace ${diffHours} horas`;
+        if (diffDays === 1) return 'Ayer';
+        return `Hace ${diffDays} días`;
+    };
+
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            try {
+                if (isStudent) {
+                    const response = await api.get('/solicitudes/me');
+                    const procesadas = response.data.filter(s => s.estado !== 'pendiente');
+                    
+                    const notifs = procesadas.map(s => {
+                        const lastState = s.historial_estados && s.historial_estados.length > 0 
+                            ? s.historial_estados[s.historial_estados.length - 1] 
+                            : null;
+                        const dateObj = lastState ? lastState.fecha : s.fecha_inicio;
+                        
+                        return {
+                            id: s.id,
+                            title: `Respuesta de Coordinación`,
+                            body: `Tu solicitud de justificante por '${s.motivo}' ha sido marcada como: ${s.estado.toUpperCase()}. ${lastState?.comentario ? `Comentario: ${lastState.comentario}` : ''}`,
+                            time: getTimeAgo(dateObj),
+                            dateForSort: new Date(dateObj),
+                            type: s.estado === 'aprobado' ? 'success' : (s.estado === 'rechazado' ? 'error' : 'info'),
+                            read: false // Tratamos todo como no leido para el demo
+                        };
+                    });
+                    // Ordenar por más recientes primero
+                    notifs.sort((a, b) => b.dateForSort - a.dateForSort);
+                    setNotifications(notifs);
+
+                } else {
+                    const response = await api.get('/solicitudes/');
+                    const pendientes = response.data.filter(s => s.estado === 'pendiente');
+                    
+                    const notifs = pendientes.map(s => {
+                        return {
+                            id: s.id,
+                            title: "Nueva solicitud recibida",
+                            body: `El alumno ${s.nombre_estudiante} ha enviado un justificante médico para su validación (Folio: ${s.folio}).`,
+                            time: getTimeAgo(s.fecha_inicio),
+                            dateForSort: new Date(s.fecha_inicio),
+                            type: 'pending',
+                            read: false
+                        };
+                    });
+                    notifs.sort((a, b) => b.dateForSort - a.dateForSort);
+                    setNotifications(notifs);
+                }
+            } catch (error) {
+                console.error("Error obteniendo notificaciones:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchNotifications();
+    }, [isStudent]);
+
+    // Reemplazado por notificaciones dinámicas
 
     return (
         <div className="flex h-screen bg-gray-50 font-sans transition-colors duration-500 overflow-hidden">
@@ -76,16 +117,20 @@ export default function NotificationsView() {
 
                         <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
                             <div className="divide-y divide-gray-100/50">
-                                {notificationsList.map((notif) => (
+                                {notifications.map((notif) => (
                                     <div key={notif.id} className={`p-6 sm:p-8 flex gap-5 sm:gap-6 hover:bg-gray-50/50 transition-colors ${!notif.read ? 'bg-[var(--rose-50)]/30 border-l-4 border-[var(--rose-600)]' : 'border-l-4 border-transparent'}`}>
                                         <div className="flex-shrink-0 mt-1">
                                             {notif.type === 'success' ? (
-                                                <div className="w-12 h-12 rounded-full bg-green-50 border border-green-100 text-green-600 flex items-center justify-center shadow-sm">
+                                                <div className="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
                                                     <Check size={22} strokeWidth={2.5} />
+                                                </div>
+                                            ) : notif.type === 'error' ? (
+                                                <div className="w-12 h-12 rounded-full bg-red-50 border border-red-100 text-red-600 flex items-center justify-center shadow-sm">
+                                                    <XCircle size={22} strokeWidth={2.5} />
                                                 </div>
                                             ) : notif.type === 'info' ? (
                                                 <div className="w-12 h-12 rounded-full bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shadow-sm">
-                                                    <Bell size={22} strokeWidth={2.5} />
+                                                    <Info size={22} strokeWidth={2.5} />
                                                 </div>
                                             ) : (
                                                 <div className="w-12 h-12 rounded-full bg-orange-50 border border-orange-100 text-orange-500 flex items-center justify-center shadow-sm">
@@ -111,6 +156,14 @@ export default function NotificationsView() {
                                         )}
                                     </div>
                                 ))}
+                                
+                                {notifications.length === 0 && (
+                                    <div className="p-12 text-center text-gray-500">
+                                        <Bell size={48} className="mx-auto text-gray-300 mb-4" />
+                                        <h3 className="text-xl font-bold text-gray-700">No hay notificaciones</h3>
+                                        <p className="mt-2">Todo está al día por aquí.</p>
+                                    </div>
+                                )}
                             </div>
                             
                             <div className="p-5 bg-gray-50/80 border-t border-gray-100 flex justify-center">

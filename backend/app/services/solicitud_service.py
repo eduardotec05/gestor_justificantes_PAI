@@ -5,14 +5,14 @@ Contiene la lógica de negocio y las consultas a la base de datos.
 
 from datetime import datetime
 import random
-from typing import List
+from typing import Optional, List
+from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from bson import ObjectId
-from fastapi import HTTPException, status
 
-from app.schemas.solicitud import SolicitudCreate
-from app.models.solicitud import SolicitudInDB, HistorialEstado
 from app.schemas.auth import UsuarioPublico
+from app.models.solicitud import SolicitudInDB, HistorialEstado
+from app.schemas.solicitud import SolicitudCreate, SolicitudUpdateEstado
 
 
 def generar_folio() -> str:
@@ -77,3 +77,39 @@ async def get_todas_solicitudes(db: AsyncIOMotorDatabase) -> List[SolicitudInDB]
     cursor = db.solicitudes.find().sort("fecha_inicio", -1)
     solicitudes = await cursor.to_list(length=500)
     return [SolicitudInDB(**sol) for sol in solicitudes]
+
+async def update_solicitud_estado(
+    solicitud_id: str,
+    data: SolicitudUpdateEstado,
+    coordinador_id: str,
+    db: AsyncIOMotorDatabase
+) -> SolicitudInDB:
+    """Actualiza el estado de una solicitud y añade el cambio al historial."""
+    from datetime import datetime, timezone
+    
+    sol_doc = await db.solicitudes.find_one({"_id": ObjectId(solicitud_id)})
+    if not sol_doc:
+        from fastapi import HTTPException, status
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Solicitud no encontrada."
+        )
+
+    nuevo_historial = {
+        "estado": data.estado,
+        "accion": "cambio_estado",
+        "comentario": data.comentario,
+        "coordinador_id": ObjectId(coordinador_id),
+        "fecha": datetime.now(timezone.utc)
+    }
+
+    result = await db.solicitudes.find_one_and_update(
+        {"_id": ObjectId(solicitud_id)},
+        {
+            "$set": {"estado": data.estado},
+            "$push": {"historial_estados": nuevo_historial}
+        },
+        return_document=True
+    )
+
+    return SolicitudInDB(**result)

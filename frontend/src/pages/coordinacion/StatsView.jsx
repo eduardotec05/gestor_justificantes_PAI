@@ -1,34 +1,122 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderCoord from '../../components/HeaderCoord';
 import { 
     BarChart2, TrendingUp, CheckCircle, XCircle, Clock, 
     FileText, Calendar, Users, AlertCircle 
 } from 'lucide-react';
+import api from '../../api/axios';
 
 export default function StatsView() {
     const [selectedCiclo, setSelectedCiclo] = useState('2026-A');
     const [selectedMes, setSelectedMes] = useState('Todos');
+    const [loading, setLoading] = useState(true);
     
-    // Mock Data for the Stats Dashboard
-    const stats = {
-        total: 1245,
-        aprobados: 856,
-        rechazados: 215,
-        enEspera: 174,
-        tiempoPromedio: '1.2 días',
+    const [stats, setStats] = useState({
+        total: 0,
+        aprobados: 0,
+        rechazados: 0,
+        enEspera: 0,
+        tiempoPromedio: 'N/A',
         diasConflictivos: [
-            { dia: 'Lunes', porcentaje: 35 },
-            { dia: 'Martes', porcentaje: 10 },
-            { dia: 'Miércoles', porcentaje: 15 },
-            { dia: 'Jueves', porcentaje: 12 },
-            { dia: 'Viernes', porcentaje: 28 },
+            { dia: 'Lunes', porcentaje: 0 },
+            { dia: 'Martes', porcentaje: 0 },
+            { dia: 'Miércoles', porcentaje: 0 },
+            { dia: 'Jueves', porcentaje: 0 },
+            { dia: 'Viernes', porcentaje: 0 },
         ],
-        motivos: [
-            { motivo: 'Enfermedad (Afección médica)', porcentaje: 68, color: 'bg-[var(--rose-700)]' },
-            { motivo: 'Causas Académicas Oficiales', porcentaje: 32, color: 'bg-emerald-600' }
-        ]
-    };
+        motivos: []
+    });
+
+    useEffect(() => {
+        const fetchAndComputeStats = async () => {
+            try {
+                const response = await api.get('/solicitudes/');
+                const solicitudes = response.data;
+                
+                const total = solicitudes.length;
+                if (total === 0) {
+                    setLoading(false);
+                    return;
+                }
+
+                const aprobados = solicitudes.filter(s => s.estado === 'aprobado').length;
+                const rechazados = solicitudes.filter(s => s.estado === 'rechazado').length;
+                const enEspera = solicitudes.filter(s => s.estado === 'pendiente' || s.estado === 'requiere_cambios').length;
+                
+                // Calcular motivos
+                const motivoCounts = {};
+                solicitudes.forEach(s => {
+                    const m = s.motivo || 'Otro';
+                    motivoCounts[m] = (motivoCounts[m] || 0) + 1;
+                });
+                const motivosArray = Object.keys(motivoCounts).map(key => ({
+                    motivo: key,
+                    count: motivoCounts[key],
+                    porcentaje: Math.round((motivoCounts[key] / total) * 100)
+                })).sort((a, b) => b.count - a.count);
+
+                // Calcular dias conflictivos
+                const diasCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }; // Lunes a Viernes
+                let totalDiasValidos = 0;
+                solicitudes.forEach(s => {
+                    const date = new Date(s.fecha_inicio);
+                    const day = date.getDay(); // 0 = Domingo, 1 = Lunes, etc.
+                    if (day >= 1 && day <= 5) {
+                        diasCounts[day]++;
+                        totalDiasValidos++;
+                    }
+                });
+                
+                const diasNombres = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes' };
+                const diasConflictivos = Object.keys(diasCounts).map(day => ({
+                    dia: diasNombres[day],
+                    porcentaje: totalDiasValidos > 0 ? Math.round((diasCounts[day] / totalDiasValidos) * 100) : 0
+                }));
+
+                // Calcular tiempo promedio
+                let totalHoras = 0;
+                let processedCount = 0;
+                solicitudes.forEach(s => {
+                    if ((s.estado === 'aprobado' || s.estado === 'rechazado') && s.historial_estados && s.historial_estados.length >= 2) {
+                        const creacion = new Date(s.historial_estados[0].fecha);
+                        const resolucion = new Date(s.historial_estados[s.historial_estados.length - 1].fecha);
+                        const diffMs = resolucion - creacion;
+                        if (diffMs > 0) {
+                            totalHoras += (diffMs / (1000 * 60 * 60));
+                            processedCount++;
+                        }
+                    }
+                });
+                let tiempoPromedio = 'N/A';
+                if (processedCount > 0) {
+                    const avgHoras = totalHoras / processedCount;
+                    if (avgHoras < 24) {
+                        tiempoPromedio = `${Math.round(avgHoras)} horas`;
+                    } else {
+                        tiempoPromedio = `${(avgHoras / 24).toFixed(1)} días`;
+                    }
+                }
+
+                setStats({
+                    total,
+                    aprobados,
+                    rechazados,
+                    enEspera,
+                    tiempoPromedio,
+                    diasConflictivos,
+                    motivos: motivosArray
+                });
+            } catch (error) {
+                console.error("Error al obtener estadísticas:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchAndComputeStats();
+    }, []);
+    // Reemplazado por estado hook
 
     const getStatColor = (type) => {
         switch(type) {
@@ -93,7 +181,7 @@ export default function StatsView() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                             {[
                                 { title: 'Solicitudes Totales', value: stats.total, icon: FileText, type: 'total' },
-                                { title: 'Tasa de Aprobación', value: '68%', icon: CheckCircle, type: 'aprobados', subtitle: `${stats.aprobados} resoluciones` },
+                                { title: 'Tasa de Aprobación', value: stats.total > 0 ? `${Math.round((stats.aprobados/stats.total)*100)}%` : '0%', icon: CheckCircle, type: 'aprobados', subtitle: `${stats.aprobados} resoluciones` },
                                 { title: 'Rechazos Mantenidos', value: stats.rechazados, icon: XCircle, type: 'rechazados' },
                                 { title: 'Trámites en Espera', value: stats.enEspera, icon: Clock, type: 'enEspera' }
                             ].map((kpi, idx) => (
@@ -153,7 +241,7 @@ export default function StatsView() {
                                                         cumulativePercent += motivo.porcentaje;
                                                         const gap = stats.motivos.length > 1 ? 2 : 0; // 2% gap
                                                         const L = Math.max(0, motivo.porcentaje - gap);
-                                                        const dashArray = `${L} ${100 - L}`;
+                                                        const dashArray = L > 0 ? `${L} ${100 - L}` : `0 100`;
                                                         
                                                         return (
                                                             <circle 
@@ -251,7 +339,7 @@ export default function StatsView() {
                             <div className="relative z-10 max-w-2xl">
                                 <h2 className="text-2xl font-extrabold mb-3 tracking-tight">Desempeño de Coordinación</h2>
                                 <p className="text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
-                                    El equipo de coordinación mantiene un tiempo promedio de resolución récord de <strong className="text-white bg-white/20 px-2 py-0.5 rounded-md shadow-sm">1.2 días hábiles</strong>. El 85% de las solicitudes se procesan dentro de las primeras 24 horas después de la recepción del documento.
+                                    El equipo de coordinación mantiene un tiempo promedio de resolución récord de <strong className="text-white bg-white/20 px-2 py-0.5 rounded-md shadow-sm">{stats.tiempoPromedio}</strong>. Excelente trabajo gestionando las solicitudes.
                                 </p>
                             </div>
                             <div className="relative z-10 mt-6 md:mt-0 flex shrink-0 items-center justify-center w-24 h-24 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-xl transform rotate-3">

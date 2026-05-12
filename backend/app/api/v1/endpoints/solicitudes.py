@@ -8,13 +8,16 @@ Endpoints:
 """
 
 from typing import List
-from fastapi import APIRouter, Depends, status, HTTPException
+import os
+import shutil
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, status, HTTPException, UploadFile, File
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.core.database import get_db
 from app.dependencies import get_current_active_user
 from app.schemas.auth import UsuarioPublico
-from app.schemas.solicitud import SolicitudCreate, SolicitudResponse
+from app.schemas.solicitud import SolicitudCreate, SolicitudResponse, SolicitudUpdateEstado
 from app.services import solicitud_service
 
 router = APIRouter(prefix="/solicitudes", tags=["Solicitudes"])
@@ -110,3 +113,96 @@ async def get_todas_solicitudes(
         results.append(s_dict)
         
     return results
+
+@router.patch(
+    "/{solicitud_id}/estado",
+    response_model=SolicitudResponse,
+    summary="Actualizar estado de una solicitud (Coordinador)",
+)
+async def update_solicitud_estado(
+    solicitud_id: str,
+    data: SolicitudUpdateEstado,
+    current_user: UsuarioPublico = Depends(get_current_active_user),
+    db: AsyncIOMotorDatabase = Depends(get_db),
+) -> dict:
+    """
+    Permite a un coordinador o administrador aprobar, rechazar o pedir cambios
+    en una solicitud de justificante.
+    """
+    if current_user.rol not in ["coordinador", "admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="No tienes permisos para evaluar solicitudes."
+        )
+
+    solicitud = await solicitud_service.update_solicitud_estado(
+        solicitud_id=solicitud_id,
+        data=data,
+        coordinador_id=current_user.id,
+        db=db
+    )
+    
+    sol_dict = solicitud.model_dump()
+    sol_dict["id"] = str(solicitud.id)
+    sol_dict["estudiante_id"] = str(solicitud.estudiante_id)
+    
+    return sol_dict
+
+@router.post(
+    "/{solicitud_id}/evidencia",
+    response_model=SolicitudResponse,
+    summary="Subir archivo de evidencia para una solicitud",
+)
+async def upload_evidencia(
+    solicitud_id: str,
+    file: UploadFile = File(...),
+    current_user: UsuarioPublico = Depends(get_current_active_user),
+    db: AsyncIOMotorDatabase = Depends(get_db),
+) -> dict:
+    """
+    Sube un archivo de evidencia (PDF, JPG, PNG) para respaldar la solicitud.
+    """
+    if current_user.rol != "estudiante":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Solo los estudiantes pueden subir evidencias."
+        )
+
+    # Validar que la solicitud exista y le pertenezca al estudiante
+    from bson import ObjectId
+    sol_doc = await db.solicitudes.find_one({"_id": ObjectId(solicitud_id)})
+    if not sol_doc:
+        raise HTTPException(status_code=404, detail="Solicitud no encontrada.")
+        
+    if str(sol_doc["estudiante_id"]) != current_user.id:
+        raise HTTPException(status_code=403, detail="Esta solicitud no te pertenece.")
+
+    # Guardar archivo físicamente
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    safe_filename = f"{solicitud_id}_{timestamp}_{file.filename.replace(' ', '_')}"
+    filepath = os.path.join("uploads", "evidencias", safe_filename)
+    
+    with open(filepath, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    # Actualizar la solicitud en la base de datos
+    nueva_evidencia = {
+        "ruta_imagen": f"/uploads/evidencias/{safe_filename}",
+        "nombre_original": file.filename,
+        "tipo_archivo": file.content_type,
+        "fecha_subida": datetime.now(timezone.utc)
+    }
+    
+    result = await db.solicitudes.find_one_and_update(
+        {"_id": ObjectId(solicitud_id)},
+        {"$push": {"evidencias": nueva_evidencia}},
+        return_document=True
+    )
+    
+    from app.models.solicitud import SolicitudInDB
+    solicitud_actualizada = SolicitudInDB(**result)
+    sol_dict = solicitud_actualizada.model_dump()
+    sol_dict["id"] = str(solicitud_actualizada.id)
+    sol_dict["estudiante_id"] = str(solicitud_actualizada.estudiante_id)
+    
+    return sol_dict

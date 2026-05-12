@@ -5,6 +5,8 @@ Punto de entrada de la aplicación FastAPI.
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+import os
 
 from app.core.config import settings
 from app.core.database import connect_db, close_db
@@ -45,6 +47,10 @@ async def shutdown():
 
 # ─── Rutas ────────────────────────────────────────────────────────────────────
 
+# Crear directorio si no existe
+os.makedirs("uploads/evidencias", exist_ok=True)
+
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 app.include_router(api_router, prefix="/api/v1")
 
 
