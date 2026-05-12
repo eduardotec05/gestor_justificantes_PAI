@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
-import { Search, Filter, Eye, Clock, FileText, Calendar, X, Download, Tag, CheckCircle, XCircle } from 'lucide-react';
+import api from '../../api/axios';
+import { Search, Filter, Eye, Clock, FileText, Calendar, X, Download, Tag, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 
 export default function StudentsReq() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -9,30 +10,39 @@ export default function StudentsReq() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState('Todas'); // 'Todas', 'Pendientes', 'Revisadas'
 
-    // Mock data for student's requests
-    const [requests, setRequests] = useState([
-        { id: 1, folio: 'JUS-2026-001', fecha: '25 Mar 2026', motivo: 'Enfermedad', descripcion: 'Infección estomacal severa que requirió reposo absoluto.', archivo: 'receta_medica_Juan.pdf', estado: 'Pendiente', comentarioCoord: null },
-        { id: 2, folio: 'JUS-2026-014', fecha: '10 Feb 2026', motivo: 'Causas Académicas', descripcion: 'Asistencia a conferencia de tecnología en CUAAD.', archivo: 'constancia_cuaad.pdf', estado: 'Aprobado', comentarioCoord: 'Justificantes en orden, no olvides reponer asistencia en el laboratorio.' },
-        { id: 3, folio: 'JUS-2025-089', fecha: '12 Nov 2025', motivo: 'Causas de Fuerza Mayor', descripcion: 'Problemas severos con el transporte público a CUAltos por cierre de carretera.', archivo: 'reporte_vial_adjunto.jpg', estado: 'Rechazado', comentarioCoord: 'No se anexa la captura o reporte firmado por la autoridad vial, solo foto borrosa, favor de enviar evidencia clara.' },
-        { id: 4, folio: 'JUS-2025-042', fecha: '05 Sep 2025', motivo: 'Enfermedad', descripcion: 'Cita en el IMSS por revisión general.', archivo: 'justificante_imss.pdf', estado: 'Aprobado', comentarioCoord: 'Documento válido emitido por IMSS.' },
-    ]);
+    const [requests, setRequests] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchRequests = async () => {
+            try {
+                const response = await api.get('/solicitudes/me');
+                setRequests(response.data);
+            } catch (error) {
+                console.error("Error al obtener solicitudes:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchRequests();
+    }, []);
 
     const getStatusStyle = (estado) => {
         switch(estado) {
-            case 'Aprobado': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            case 'Rechazado': return 'bg-red-50 text-red-700 border-red-200';
-            case 'Pendiente': return 'bg-blue-50 text-blue-700 border-blue-200';
-            case 'En Espera': return 'bg-amber-50 text-amber-700 border-amber-200';
+            case 'aprobado': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            case 'rechazado': return 'bg-red-50 text-red-700 border-red-200';
+            case 'pendiente': return 'bg-amber-50 text-amber-700 border-amber-200';
+            case 'requiere_cambios': return 'bg-blue-50 text-blue-700 border-blue-200';
             default: return 'bg-gray-50 text-gray-700 border-gray-200';
         }
     };
 
     const getStatusIcon = (estado) => {
         switch(estado) {
-            case 'Aprobado': return <CheckCircle className="w-3.5 h-3.5" />;
-            case 'Rechazado': return <XCircle className="w-3.5 h-3.5" />;
-            case 'Pendiente': return <Clock className="w-3.5 h-3.5" />;
-            case 'En Espera': return <Clock className="w-3.5 h-3.5" />;
+            case 'aprobado': return <CheckCircle className="w-3.5 h-3.5" />;
+            case 'rechazado': return <XCircle className="w-3.5 h-3.5" />;
+            case 'pendiente': return <Clock className="w-3.5 h-3.5" />;
+            case 'requiere_cambios': return <AlertCircle className="w-3.5 h-3.5" />;
             default: return null;
         }
     };
@@ -43,8 +53,8 @@ export default function StudentsReq() {
                               req.estado.toLowerCase().includes(searchTerm.toLowerCase());
                               
         const matchesTab = activeTab === 'Todas' ? true :
-                           activeTab === 'Pendientes' ? (req.estado === 'Pendiente' || req.estado === 'En Espera') :
-                           (req.estado === 'Aprobado' || req.estado === 'Rechazado');
+                           activeTab === 'Pendientes' ? (req.estado === 'pendiente' || req.estado === 'requiere_cambios') :
+                           (req.estado === 'aprobado' || req.estado === 'rechazado');
 
         return matchesSearch && matchesTab;
     });
@@ -101,8 +111,8 @@ export default function StudentsReq() {
                                                 : 'bg-gray-200 text-gray-600'
                                         }`}>
                                             {tab === 'Todas' ? requests.length : 
-                                             tab === 'Pendientes' ? requests.filter(r => r.estado === 'Pendiente' || r.estado === 'En Espera').length : 
-                                             requests.filter(r => r.estado === 'Aprobado' || r.estado === 'Rechazado').length}
+                                             tab === 'Pendientes' ? requests.filter(r => r.estado === 'pendiente' || r.estado === 'requiere_cambios').length : 
+                                             requests.filter(r => r.estado === 'aprobado' || r.estado === 'rechazado').length}
                                         </span>
                                     </button>
                                 ))}
@@ -156,18 +166,18 @@ export default function StudentsReq() {
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <p className='text-sm font-medium text-gray-600'>
-                                                        {req.fecha}
+                                                        {new Date(req.fecha_inicio).toLocaleDateString()}
                                                     </p>
                                                 </td>
                                                 <td className='py-4 px-6'>
-                                                    <span className='inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-gray-700'>
-                                                        {req.motivo}
+                                                    <span className='inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-gray-700 capitalize'>
+                                                        {req.motivo.replace('_', ' ')}
                                                     </span>
                                                 </td>
                                                 <td className='py-4 px-6'>
-                                                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${getStatusStyle(req.estado)}`}>
+                                                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border capitalize ${getStatusStyle(req.estado)}`}>
                                                         {getStatusIcon(req.estado)}
-                                                        {req.estado}
+                                                        {req.estado.replace('_', ' ')}
                                                     </span>
                                                 </td>
                                                 <td className='py-4 px-6 text-right'>
@@ -187,7 +197,11 @@ export default function StudentsReq() {
                                         ))}
                                     </tbody>
                                 </table>
-                                {filteredRequests.length === 0 && (
+                                {loading ? (
+                                    <div className='py-12 flex flex-col items-center justify-center'>
+                                        <div className="w-8 h-8 border-4 border-[var(--rose-200)] border-t-[var(--rose-700)] rounded-full animate-spin"></div>
+                                    </div>
+                                ) : filteredRequests.length === 0 && (
                                     <div className='py-12 flex flex-col items-center justify-center text-gray-500'>
                                         <FileText className='w-12 h-12 text-gray-300 mb-4' />
                                         <p className='text-lg font-medium text-gray-600'>No tienes solicitudes registradas</p>
@@ -226,8 +240,8 @@ export default function StudentsReq() {
                             <div>
                                 <h3 className="text-xl font-bold text-gray-900 tracking-tight flex items-center gap-2">
                                     Detalles de Justificante
-                                    <span className={`px-2.5 py-0.5 ml-2 rounded-full text-xs font-bold border ${getStatusStyle(selectedRequest.estado)}`}>
-                                        {selectedRequest.estado}
+                                    <span className={`px-2.5 py-0.5 ml-2 rounded-full text-xs font-bold border capitalize ${getStatusStyle(selectedRequest.estado)}`}>
+                                        {selectedRequest.estado.replace('_', ' ')}
                                     </span>
                                 </h3>
                                 <p className="text-sm text-gray-500 font-medium mt-0.5">
@@ -247,12 +261,14 @@ export default function StudentsReq() {
                             {/* Grid de Información */}
                             <div className="grid grid-cols-2 gap-x-4 gap-y-6">
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha de Solicitud</p>
-                                    <p className="text-base font-bold text-gray-900">{selectedRequest.fecha}</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio - Fin</p>
+                                    <p className="text-base font-bold text-gray-900">
+                                        {new Date(selectedRequest.fecha_inicio).toLocaleDateString()} al {new Date(selectedRequest.fecha_fin).toLocaleDateString()}
+                                    </p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Tag className="w-3.5 h-3.5" />Motivo Declarado</p>
-                                    <p className="text-base font-semibold text-gray-800">{selectedRequest.motivo}</p>
+                                    <p className="text-base font-semibold text-gray-800 capitalize">{selectedRequest.motivo.replace('_', ' ')}</p>
                                 </div>
                                 
                                 <div className="col-span-2">
@@ -264,44 +280,55 @@ export default function StudentsReq() {
                             </div>
 
                             {/* Documento Adjunto */}
-                            <div className="pt-2">
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</p>
-                                <div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-2xl group transition-all hover:shadow-md">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center shadow-sm">
-                                            <FileText className="w-6 h-6 text-[var(--rose-600)]" />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-gray-900 line-clamp-1 group-hover:text-[var(--rose-700)] transition-colors">
-                                                {selectedRequest.archivo}
-                                            </p>
-                                            <p className="text-xs text-gray-500 font-medium mt-0.5">Subido el {selectedRequest.fecha}</p>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transiton-all flex items-center gap-2 shadow-sm font-semibold text-sm"
-                                        title="Descargar o ver archivo"
-                                    >
-                                        <Download className="w-4 h-4" />
-                                        <span className="hidden sm:inline">Ver / Descargar</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Contestación del Coordinador */}
-                            {selectedRequest.comentarioCoord && (
+                            {selectedRequest.evidencias && selectedRequest.evidencias.length > 0 ? (
                                 <div className="pt-2">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Resolución de Coordinación</p>
-                                    <div className={`p-4 rounded-xl border flex gap-3 text-sm leading-relaxed ${selectedRequest.estado === 'Aprobado' ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : selectedRequest.estado === 'Rechazado' ? 'bg-red-50 border-red-100 text-red-800' : 'bg-blue-50 border-blue-100 text-blue-800'}`}>
-                                        <div className="mt-0.5 shrink-0">
-                                            {getStatusIcon(selectedRequest.estado)}
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</p>
+                                    <div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-2xl group transition-all hover:shadow-md">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center shadow-sm">
+                                                <FileText className="w-6 h-6 text-[var(--rose-600)]" />
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-bold text-gray-900 line-clamp-1 group-hover:text-[var(--rose-700)] transition-colors">
+                                                    {selectedRequest.evidencias[0].nombre_original}
+                                                </p>
+                                                <p className="text-xs text-gray-500 font-medium mt-0.5">Subido el {new Date(selectedRequest.evidencias[0].fecha_subida).toLocaleDateString()}</p>
+                                            </div>
                                         </div>
-                                        <p className="font-medium">
-                                            "{selectedRequest.comentarioCoord}"
-                                        </p>
+                                        <button 
+                                            className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transiton-all flex items-center gap-2 shadow-sm font-semibold text-sm"
+                                            title="Descargar o ver archivo"
+                                        >
+                                            <Download className="w-4 h-4" />
+                                            <span className="hidden sm:inline">Ver / Descargar</span>
+                                        </button>
                                     </div>
+                                </div>
+                            ) : (
+                                <div className="pt-2">
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</p>
+                                    <p className="text-sm text-gray-500 italic bg-gray-50 p-4 rounded-xl border border-gray-100">No se adjuntaron evidencias a esta solicitud.</p>
                                 </div>
                             )}
+
+                            {/* Contestación del Coordinador */}
+                            {(() => {
+                                const ultimoComentario = selectedRequest.historial_estados?.filter(h => h.comentario && h.accion !== 'creación').pop();
+                                if (!ultimoComentario) return null;
+                                return (
+                                    <div className="pt-2">
+                                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Resolución de Coordinación</p>
+                                        <div className={`p-4 rounded-xl border flex gap-3 text-sm leading-relaxed ${selectedRequest.estado === 'aprobado' ? 'bg-emerald-50 border-emerald-100 text-emerald-800' : selectedRequest.estado === 'rechazado' ? 'bg-red-50 border-red-100 text-red-800' : 'bg-blue-50 border-blue-100 text-blue-800'}`}>
+                                            <div className="mt-0.5 shrink-0">
+                                                {getStatusIcon(selectedRequest.estado)}
+                                            </div>
+                                            <p className="font-medium">
+                                                "{ultimoComentario.comentario}"
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
                         </div>
 
                         {/* Footer del Modal */}
@@ -312,7 +339,7 @@ export default function StudentsReq() {
                                 >
                                     Cerrar Detalles
                                 </button>
-                                {selectedRequest.estado === 'Aprobado' && (
+                                {selectedRequest.estado === 'aprobado' && (
                                     <button 
                                         onClick={() => {}}
                                         className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md transition-all flex items-center gap-2"
