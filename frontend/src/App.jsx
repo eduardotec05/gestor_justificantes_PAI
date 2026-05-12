@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/shared/Login.jsx';
+import Register from './pages/shared/Register.jsx';
 import './App.css';
 import PendingReqView from './pages/coordinacion/PendingReqView.jsx';
 import CheckedReqView from './pages/coordinacion/CheckedReqView.jsx';
@@ -22,6 +23,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           
           {/* Rutas de Coordinador */}
           <Route path="/home-coord" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><HomepageCoord /></ProtectedRoute>} />
