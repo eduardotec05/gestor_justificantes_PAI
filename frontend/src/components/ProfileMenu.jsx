@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { CircleUserRound, User, Settings, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [avatar, setAvatar] = useState(localStorage.getItem('profileImage') || null);
     const navigate = useNavigate();
+    const { logout, user } = useAuth();
 
     useEffect(() => {
         const updateAvatar = () => {
@@ -53,6 +55,7 @@ export default function ProfileMenu() {
                         <div
                             onClick={() => {
                                 setShowProfileMenu(false);
+                                logout();
                                 navigate('/login');
                             }}
                             className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-colors text-red-600"

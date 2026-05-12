@@ -17,7 +17,7 @@ import re
 class LoginRequest(BaseModel):
     """Credenciales para iniciar sesión."""
 
-    email: EmailStr = Field(..., examples=["alumno@universidad.edu.mx"])
+    identificador: str = Field(..., examples=["alumno@universidad.edu.mx", "220877073"])
     password: str = Field(..., min_length=6, examples=["MiPassword123"])
 
 
