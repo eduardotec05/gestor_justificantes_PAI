@@ -4,11 +4,12 @@ import SidebarCoord from '../../components/SidebarCoord';
 import HeaderStudent from '../../components/HeaderStudent';
 import SidebarStudent from '../../components/SidebarStudent';
 import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 export default function UserProfileView() {
     const navigate = useNavigate();
-    const location = useLocation();
+    const { user } = useAuth();
     const fileInputRef = useRef(null);
     const [profileImage, setProfileImage] = useState(localStorage.getItem('profileImage') || null);
 
@@ -29,41 +30,36 @@ export default function UserProfileView() {
     };
 
 
-    // Determinar rol basado en el state de react-router (pasado por PerfilMenu) o localStorage
-    const roleFromState = location.state?.role;
-    if (roleFromState) {
-        localStorage.setItem('userRole', roleFromState);
-    }
-    const role = roleFromState || localStorage.getItem('userRole') || 'student';
-    const isStudent = role === 'student';
+    const isStudent = user?.rol === 'estudiante';
 
-    // Datos simulados base
-    const defaultData = isStudent ? {
-        nombre: "Diego Josuan",
-        apellidos: "Ornelas Durán",
-        codigo: "220875518",
-        carrera: "Licenciatura en Ingeniería en Computación",
-        correo: "diego.ornelas7551@alumnos.udg.mx",
-        zonaHoraria: "América/Mexico_City (GMT-6)",
-        rol: "Estudiante"
-    } : {
-        nombre: "Miguel Ángel",
-        apellidos: "Sanabria Valdéz",
-        codigo: "218934567",
-        carrera: "Ingeniería en Computación",
-        correo: "miguel.sanabria1234@cualtos.udg.mx",
-        zonaHoraria: "América/Mexico_City (GMT-6)",
-        rol: "Coordinador"
+    // Datos del usuario autenticado
+    const defaultData = {
+        nombre: user?.nombre || '',
+        apellidos: user?.apellidos || '',
+        codigo: user?.codigo_estudiante || '',
+        carrera: user?.carrera || 'No especificada',
+        correo: user?.email || '',
+        zonaHoraria: user?.zona_horaria || 'América/Mexico_City (GMT-6)',
+        rol: user?.rol === 'estudiante' ? 'Estudiante' : (user?.rol === 'coordinador' ? 'Coordinador' : 'Admin')
     };
 
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState(defaultData);
 
     useEffect(() => {
-        setFormData(defaultData);
+        if (user) {
+            setFormData({
+                nombre: user.nombre || '',
+                apellidos: user.apellidos || '',
+                codigo: user.codigo_estudiante || '',
+                carrera: user.carrera || 'No especificada',
+                correo: user.email || '',
+                zonaHoraria: user.zona_horaria || 'América/Mexico_City (GMT-6)',
+                rol: user.rol === 'estudiante' ? 'Estudiante' : (user.rol === 'coordinador' ? 'Coordinador' : 'Admin')
+            });
+        }
         setIsEditing(false);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isStudent]);
+    }, [user]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;

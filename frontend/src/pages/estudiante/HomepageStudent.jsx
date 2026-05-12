@@ -1,6 +1,8 @@
-import React from 'react';
-import { PlusCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { PlusCircle, FileText, Calendar, Clock, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import api from '../../api/axios';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
 
@@ -18,8 +20,40 @@ const greetingEmoji = () => {
     return "🌙";
 }
 
+const getStatusBadge = (estado) => {
+    switch (estado) {
+        case 'pendiente':
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200">Pendiente</span>;
+        case 'aprobado':
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">Aprobado</span>;
+        case 'rechazado':
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">Rechazado</span>;
+        case 'requiere_cambios':
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200">Requiere Cambios</span>;
+        default:
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">{estado}</span>;
+    }
+};
+
 export default function HomepageStudent() {
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const [solicitudes, setSolicitudes] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+                const response = await api.get('/solicitudes/me');
+                setSolicitudes(response.data);
+            } catch (error) {
+                console.error("Error obteniendo solicitudes:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchSolicitudes();
+    }, []);
     return (
         <div className="flex h-screen font-sans transition-colors duration-500 overflow-hidden" style={{ backgroundColor: 'var(--bg-main)' }}>
 
@@ -48,20 +82,64 @@ export default function HomepageStudent() {
                             </h2>
 
                             <p className="text-gray-400 tracking-widest uppercase font-extrabold mb-12 text-center text-sm md:text-base">
-                                Diego Josuan Ornelas Durán
+                                {user ? `${user.nombre} ${user.apellidos || ''}`.trim() : ''}
                             </p>
 
-                            {/* Estado Vacío de Solicitudes */}
-                            <div onClick={() => navigate('/new-request')} className="w-full mt-8 bg-gradient-to-br from-gray-50 to-white rounded-3xl border border-dashed border-gray-300 p-12 flex flex-col items-center justify-center text-center group transition-all duration-300 hover:border-[var(--rose-700)] hover:shadow-lg cursor-pointer">
-                                <div className="w-24 h-24 bg-[var(--rose-50)] rounded-full flex items-center justify-center shadow-md mb-6 relative group-hover:scale-110 transition-transform duration-500">
-                                    <div className="absolute inset-0 bg-[var(--rose-700)] opacity-5 rounded-full"></div>
-                                    <PlusCircle size={44} className="text-[var(--rose-700)] z-10 relative" strokeWidth={1.8} />
+                            {/* Renderizado Condicional: Loading, Vacio, o Lista */}
+                            {loading ? (
+                                <div className="mt-8 flex justify-center">
+                                    <div className="w-10 h-10 border-4 border-[var(--rose-200)] border-t-[var(--rose-700)] rounded-full animate-spin"></div>
                                 </div>
-                                <h3 className="font-extrabold text-2xl text-gray-800 mb-3 tracking-tight">¡Bienvenido!</h3>
-                                <p className="text-base font-medium text-gray-500 max-w-md leading-relaxed">
-                                    Aún no has creado ninguna solicitud de justificante. Da clic aquí o en el menú lateral para iniciar una nueva solicitud.
-                                </p>
-                            </div>
+                            ) : solicitudes.length === 0 ? (
+                                <div onClick={() => navigate('/new-request')} className="w-full mt-8 bg-gradient-to-br from-gray-50 to-white rounded-3xl border border-dashed border-gray-300 p-12 flex flex-col items-center justify-center text-center group transition-all duration-300 hover:border-[var(--rose-700)] hover:shadow-lg cursor-pointer">
+                                    <div className="w-24 h-24 bg-[var(--rose-50)] rounded-full flex items-center justify-center shadow-md mb-6 relative group-hover:scale-110 transition-transform duration-500">
+                                        <div className="absolute inset-0 bg-[var(--rose-700)] opacity-5 rounded-full"></div>
+                                        <PlusCircle size={44} className="text-[var(--rose-700)] z-10 relative" strokeWidth={1.8} />
+                                    </div>
+                                    <h3 className="font-extrabold text-2xl text-gray-800 mb-3 tracking-tight">¡Bienvenido!</h3>
+                                    <p className="text-base font-medium text-gray-500 max-w-md leading-relaxed">
+                                        Aún no has creado ninguna solicitud de justificante. Da clic aquí o en el menú lateral para iniciar una nueva solicitud.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="w-full mt-4 space-y-4">
+                                    <div className="flex justify-between items-end mb-6">
+                                        <h3 className="text-xl font-bold text-gray-800">Tus Solicitudes Recientes</h3>
+                                        <button onClick={() => navigate('/new-request')} className="text-sm font-bold text-[var(--rose-700)] hover:underline flex items-center gap-1">
+                                            <PlusCircle size={16} /> Nueva Solicitud
+                                        </button>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        {solicitudes.map((sol) => (
+                                            <div key={sol.id} className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 group cursor-pointer relative overflow-hidden">
+                                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-gray-100 group-hover:bg-[var(--rose-400)] transition-colors"></div>
+                                                <div className="flex justify-between items-start mb-3">
+                                                    <div>
+                                                        <span className="text-xs font-mono text-gray-400 mb-1 block">{sol.folio}</span>
+                                                        <h4 className="font-bold text-gray-800 text-lg leading-tight line-clamp-1">{sol.motivo}</h4>
+                                                    </div>
+                                                    {getStatusBadge(sol.estado)}
+                                                </div>
+                                                
+                                                <div className="space-y-2 mb-4">
+                                                    <div className="flex items-center text-sm text-gray-500">
+                                                        <Calendar size={14} className="mr-2 opacity-70" />
+                                                        <span>{new Date(sol.fecha_inicio).toLocaleDateString()} - {new Date(sol.fecha_fin).toLocaleDateString()}</span>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="pt-3 border-t border-gray-50 flex justify-between items-center">
+                                                    <span className="text-xs font-medium text-gray-400">Hace {Math.floor((new Date() - new Date(sol.historial_estados[0]?.fecha || Date.now())) / (1000 * 60 * 60 * 24))} días</span>
+                                                    <div className="flex items-center text-xs font-bold text-[var(--rose-700)] opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0 duration-300">
+                                                        Ver detalles <ChevronRight size={14} className="ml-1" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

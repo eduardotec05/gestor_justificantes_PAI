@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2 } from 'lucide-react';
+import api from '../../api/axios';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
 
@@ -7,7 +8,8 @@ export default function NewRequestView() {
     const fileInputRef = useRef(null);
     const [formData, setFormData] = useState({
         motivo: '',
-        fecha: '',
+        fecha_inicio: '',
+        fecha_fin: '',
         justificacion: '',
         documento: null
     });
@@ -59,18 +61,33 @@ export default function NewRequestView() {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        setTimeout(() => {
-            setIsSubmitting(false);
+        
+        try {
+            const payload = {
+                motivo: formData.motivo,
+                descripcion: formData.justificacion,
+                fecha_inicio: new Date(formData.fecha_inicio).toISOString(),
+                fecha_fin: new Date(formData.fecha_fin).toISOString()
+            };
+            
+            await api.post('/solicitudes/', payload);
+            
             setSubmitStatus('success');
             setTimeout(() => {
                 setSubmitStatus(null);
-                setFormData({ motivo: '', fecha: '', justificacion: '', documento: null });
+                setFormData({ motivo: '', fecha_inicio: '', fecha_fin: '', justificacion: '', documento: null });
             }, 3000);
-        }, 1500);
+        } catch (error) {
+            console.error("Error al crear la solicitud:", error.response?.data || error);
+            alert("Ocurrió un error al enviar la solicitud: " + JSON.stringify(error.response?.data || error.message));
+        } finally {
+            setIsSubmitting(false);
+        }
     };
+
 
     return (
         <div className="flex h-screen font-sans transition-colors duration-500 overflow-hidden" style={{ backgroundColor: 'var(--bg-main)' }}>
@@ -103,7 +120,7 @@ export default function NewRequestView() {
                             )}
 
                             <form onSubmit={handleSubmit} className="space-y-8">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div className="space-y-8">
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
                                             <Info size={16} className="text-[var(--rose-700)]" />
@@ -130,19 +147,35 @@ export default function NewRequestView() {
                                         </div>
                                     </div>
 
-                                    <div className="space-y-3">
-                                        <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
-                                            <Calendar size={16} className="text-[var(--rose-700)]" />
-                                            Fecha de Expedición
-                                        </label>
-                                        <input 
-                                            type="date" 
-                                            name="fecha"
-                                            value={formData.fecha}
-                                            onChange={handleInputChange}
-                                            required
-                                            className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
-                                        />
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                        <div className="space-y-3">
+                                            <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
+                                                <Calendar size={16} className="text-[var(--rose-700)]" />
+                                                Fecha de Inicio
+                                            </label>
+                                            <input 
+                                                type="date" 
+                                                name="fecha_inicio"
+                                                value={formData.fecha_inicio}
+                                                onChange={handleInputChange}
+                                                required
+                                                className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
+                                            />
+                                        </div>
+                                        <div className="space-y-3">
+                                            <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
+                                                <Calendar size={16} className="text-[var(--rose-700)]" />
+                                                Fecha de Fin
+                                            </label>
+                                            <input 
+                                                type="date" 
+                                                name="fecha_fin"
+                                                value={formData.fecha_fin}
+                                                onChange={handleInputChange}
+                                                required
+                                                className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 
@@ -225,11 +258,11 @@ export default function NewRequestView() {
                                 <div className="pt-6 mt-8 border-t border-gray-100 flex justify-end">
                                     <button 
                                         type="submit" 
-                                        disabled={isSubmitting || !formData.motivo || !formData.fecha || !formData.justificacion || !formData.documento}
-                                        className={`relative overflow-hidden px-10 py-4 rounded-2xl font-bold text-lg text-white transition-all shadow-lg flex items-center gap-3
-                                            ${(isSubmitting || !formData.motivo || !formData.fecha || !formData.justificacion || !formData.documento) 
+                                        disabled={isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion}
+                                        className={`relative overflow-hidden px-10 py-4 rounded-2xl font-bold text-lg transition-all shadow-lg flex items-center gap-3
+                                            ${(isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion) 
                                                 ? 'bg-gray-300 text-gray-500 shadow-none cursor-not-allowed' 
-                                                : 'bg-gradient-to-r from-[var(--rose-600)] to-[var(--rose-800)] hover:shadow-rose-900/40 hover:-translate-y-1 hover:brightness-110 active:scale-95'
+                                                : 'bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:-translate-y-1 hover:brightness-110 active:scale-95'
                                             }`}
                                     >
                                         {isSubmitting ? (
