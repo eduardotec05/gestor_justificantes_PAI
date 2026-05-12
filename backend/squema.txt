@@ -1,0 +1,130 @@
+{
+  "db_name": "GestionJustificantes",
+  "collections": [
+    {
+      "name": "usuarios",
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["codigo_estudiante", "nombre", "email", "password", "rol", "activo"],
+          "properties": {
+            "_id": { "bsonType": "objectId" },
+            "codigo_estudiante": { "bsonType": "string", "description": "Código de la universidad [cite: 1]" },
+            "nombre": { "bsonType": "string" },
+            "apellidos": { "bsonType": "string" },
+            "email": { "bsonType": "string" },
+            "password": { "bsonType": "string" },
+            "rol": { "enum": ["estudiante", "coordinador", "admin"], "description": "Define permisos [cite: 1]" },
+            "carrera": { "bsonType": "string" },
+            "zona_horaria": { "bsonType": "string" },
+            "activo": { "bsonType": "boolean" },
+            "creado_en": { "bsonType": "date" }
+          }
+        }
+      }
+    },
+    {
+      "name": "solicitudes",
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["folio", "estudiante_id", "motivo", "fecha_inicio", "fecha_fin", "estado"],
+          "properties": {
+            "_id": { "bsonType": "objectId" },
+            "folio": { "bsonType": "string", "description": "Folio único de la solicitud [cite: 4]" },
+            "estudiante_id": { "bsonType": "objectId" },
+            "nombre_estudiante": { "bsonType": "string", "description": "Caché para optimizar vistas [cite: 66]" },
+            "motivo": { "bsonType": "string" },
+            "descripcion": { "bsonType": "string" },
+            "fecha_inicio": { "bsonType": "date" },
+            "fecha_fin": { "bsonType": "date" },
+            "estado": { "bsonType": "string" },
+            "evidencias": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "object",
+                "properties": {
+                  "ruta_imagen": { "bsonType": "string" },
+                  "nombre_original": { "bsonType": "string" },
+                  "tipo_archivo": { "bsonType": "string" },
+                  "fecha_subida": { "bsonType": "date" }
+                }
+              },
+              "description": "Lista de archivos adjuntos [cite: 25, 105]"
+            },
+            "historial_estados": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "object",
+                "properties": {
+                  "estado": { "bsonType": "string" },
+                  "accion": { "bsonType": "string" },
+                  "comentario": { "bsonType": "string" },
+                  "coordinador_id": { "bsonType": "objectId" },
+                  "fecha": { "bsonType": "date" }
+                }
+              },
+              "description": "Log de cambios de la solicitud [cite: 19, 68]"
+            },
+            "archivo_generado": {
+              "bsonType": "object",
+              "properties": {
+                "ruta_archivo": { "bsonType": "string" },
+                "fecha_generado": { "bsonType": "date" }
+              },
+              "description": "Justificante PDF final [cite: 34, 107]"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "catalogo_motivos",
+      "description": "Opciones precargadas (Salud, Trámite, etc.) [cite: 38, 62]",
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["nombre"],
+          "properties": {
+            "nombre": { "bsonType": "string" }
+          }
+        }
+      }
+    },
+    {
+      "name": "recuperacion_password",
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["usuario_id", "token", "expiracion"],
+          "properties": {
+            "usuario_id": { "bsonType": "objectId" },
+            "token": { "bsonType": "string" },
+            "expiracion": { "bsonType": "date" },
+            "usado": { "bsonType": "boolean" }
+          }
+        }
+      },
+      "indices": [
+        { "fields": { "expiracion": 1 }, "options": { "expireAfterSeconds": 0 } }
+      ]
+    },
+    {
+      "name": "dashboard_stats",
+      "description": "Estadísticas por carrera y alumno para reportes [cite: 40, 60, 97]",
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "properties": {
+            "tipo": { "enum": ["carrera", "alumno"] },
+            "nombre_referencia": { "bsonType": "string" },
+            "faltas_totales": { "bsonType": "int" },
+            "faltas_sin_justificar": { "bsonType": "int" },
+            "tasa_justificacion": { "bsonType": "double" },
+            "ultima_actualizacion": { "bsonType": "date" }
+          }
+        }
+      }
+    }
+  ]
+}
