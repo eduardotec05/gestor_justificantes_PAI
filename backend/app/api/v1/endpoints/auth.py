@@ -83,7 +83,7 @@ async def login_form(
 ) -> TokenResponse:
     """Endpoint form-data para el flujo OAuth2 de Swagger UI."""
     return await auth_service.login_user(
-        LoginRequest(email=form.username, password=form.password),
+        LoginRequest(identificador=form.username, password=form.password),
         db,
     )
 
