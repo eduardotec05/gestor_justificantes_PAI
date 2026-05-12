@@ -1,42 +1,61 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderCoord from '../../components/HeaderCoord';
-import { Search, Filter, Eye, CheckCircle, XCircle, FileText, User, Hash, Calendar, X, Download, History, MessageSquare } from 'lucide-react';
+import { Search, Filter, Eye, CheckCircle, XCircle, FileText, User, Hash, Calendar, X, Download, History, MessageSquare, Paperclip, ExternalLink, Clock } from 'lucide-react';
+import api from '../../api/axios';
 
 export default function CheckedReqView() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedRequest, setSelectedRequest] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
 
-    // Mock data for already processed requests
-    const [requests] = useState([
-        { id: 101, alumno: 'Pedro Gómez Ruiz', codigo: '215340123', folio: 'JUS-2026-006', fecha: '20 Mar 2026', carrera: 'Lic. Ing. en Computación', motivo: 'Enfermedad', descripcion: 'Extracción de muela del juicio.', archivo: 'receta_dentista.pdf', estado: 'Aprobado', comentariosResolucion: 'Documentación válida, cumple con los requisitos del servicio médico universitario.' },
-        { id: 102, alumno: 'Laura Martínez Soto', codigo: '218394012', folio: 'JUS-2026-007', fecha: '19 Mar 2026', carrera: 'Lic. Ing. en Computación', motivo: 'Causas Académicas', descripcion: 'Visita de campo a planta procesadora en el estado de Jalisco.', archivo: 'oficio_practica.pdf', estado: 'Rechazado', comentariosResolucion: 'El documento no está firmado por el profesor titular de la práctica académica.' },
-        { id: 103, alumno: 'Miguel Ángel Torres', codigo: '217482931', folio: 'JUS-2026-008', fecha: '15 Mar 2026', carrera: 'Lic. Ing. en Computación', motivo: 'Enfermedad', descripcion: 'Cuadro agudo de influenza tipo A.', archivo: 'imss_influenza.pdf', estado: 'Aprobado', comentariosResolucion: '' },
-        { id: 104, alumno: 'Diana Valeria Flores', codigo: '220182745', folio: 'JUS-2026-009', fecha: '12 Mar 2026', carrera: 'Lic. Ing. en Computación', motivo: 'Causas Académicas', descripcion: 'Participación en el hackathon estatal de programación.', archivo: 'registro_hackathon.pdf', estado: 'Aprobado', comentariosResolucion: 'Evento avalado por la coordinación académica.' },
-    ]);
+    const [requests, setRequests] = useState([]);
+
+    useEffect(() => {
+        const fetchSolicitudes = async () => {
+            try {
+                const response = await api.get('/solicitudes/');
+                // Filtrar las que NO sean 'pendiente'
+                const revisadas = response.data.filter(s => s.estado !== 'pendiente');
+                setRequests(revisadas);
+            } catch (error) {
+                console.error("Error obteniendo solicitudes revisadas:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchSolicitudes();
+    }, []);
 
     const filteredRequests = requests.filter(req =>
-        req.alumno.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        req.codigo.includes(searchTerm) ||
-        req.folio.toLowerCase().includes(searchTerm.toLowerCase())
+        (req.nombre_estudiante || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (req.folio || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     const getStatusBadge = (estado) => {
-        if (estado === 'Aprobado') {
+        if (estado === 'aprobado') {
             return (
                 <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     <CheckCircle className="w-3.5 h-3.5 mr-1" />
                     Aprobado
                 </span>
             );
+        } else if (estado === 'rechazado') {
+            return (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-100 text-red-700 border border-red-200">
+                    <XCircle className="w-3.5 h-3.5 mr-1" />
+                    Rechazado
+                </span>
+            );
+        } else {
+            return (
+                <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700 border border-blue-200">
+                    <Clock className="w-3.5 h-3.5 mr-1" />
+                    Requiere Cambios
+                </span>
+            );
         }
-        return (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-100 text-red-700 border border-red-200">
-                <XCircle className="w-3.5 h-3.5 mr-1" />
-                Rechazado
-            </span>
-        );
     };
 
     return (
@@ -91,7 +110,7 @@ export default function CheckedReqView() {
                                     </div>
                                     <div>
                                         <p className='text-xs text-gray-500 font-semibold uppercase tracking-wider'>Aprobados</p>
-                                        <p className='text-lg font-bold text-gray-900'>{requests.filter(r => r.estado === 'Aprobado').length}</p>
+                                        <p className='text-lg font-bold text-gray-900'>{requests.filter(r => r.estado === 'aprobado').length}</p>
                                     </div>
                                 </div>
                                 <div className="h-8 w-px bg-gray-200 mx-2"></div>
@@ -101,7 +120,7 @@ export default function CheckedReqView() {
                                     </div>
                                     <div>
                                         <p className='text-xs text-gray-500 font-semibold uppercase tracking-wider'>Rechazados</p>
-                                        <p className='text-lg font-bold text-gray-900'>{requests.filter(r => r.estado === 'Rechazado').length}</p>
+                                        <p className='text-lg font-bold text-gray-900'>{requests.filter(r => r.estado === 'rechazado').length}</p>
                                     </div>
                                 </div>
                             </div>
@@ -136,19 +155,19 @@ export default function CheckedReqView() {
                                                 <td className='py-4 px-6'>
                                                     <div className='flex items-center gap-4'>
                                                         <div className='w-10 h-10 rounded-full bg-gradient-to-br from-[var(--rose-600)] to-[var(--rose-800)] flex items-center justify-center text-white font-bold shadow-sm'>
-                                                            {req.alumno.charAt(0)}
+                                                            {(req.nombre_estudiante || '?').charAt(0)}
                                                         </div>
                                                         <div>
                                                             <p className='text-sm font-bold text-gray-900 group-hover:text-[var(--rose-700)] transition-colors'>
-                                                                {req.alumno}
+                                                                {req.nombre_estudiante}
                                                             </p>
-                                                            <p className='text-xs text-gray-500 font-medium mt-0.5'>{req.carrera}</p>
+                                                            <p className='text-xs text-gray-500 font-medium mt-0.5'>N/A</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <span className='inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-gray-700'>
-                                                        {req.codigo}
+                                                        N/A
                                                     </span>
                                                 </td>
                                                 <td className='py-4 px-6'>
@@ -156,7 +175,7 @@ export default function CheckedReqView() {
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <p className='text-sm font-medium text-gray-600'>
-                                                        {req.fecha}
+                                                        {new Date(req.fecha_inicio).toLocaleDateString()}
                                                     </p>
                                                 </td>
                                                 <td className='py-4 px-6 text-right'>
@@ -233,13 +252,13 @@ export default function CheckedReqView() {
                         {/* Body del Modal */}
                         <div className="p-6 space-y-6 flex-1 overflow-y-auto max-h-[70vh]">
                             {/* Comentarios de resolución si existen */}
-                            {selectedRequest.comentariosResolucion && (
-                                <div className={`p-4 rounded-xl border ${selectedRequest.estado === 'Aprobado' ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`}>
-                                    <h4 className={`text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-1 ${selectedRequest.estado === 'Aprobado' ? 'text-emerald-800' : 'text-red-800'}`}>
+                            {selectedRequest.historial_estados && selectedRequest.historial_estados.length > 0 && selectedRequest.historial_estados[selectedRequest.historial_estados.length - 1].comentario && (
+                                <div className={`p-4 rounded-xl border ${selectedRequest.estado === 'aprobado' ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`}>
+                                    <h4 className={`text-xs font-bold uppercase tracking-wider mb-2 flex items-center gap-1 ${selectedRequest.estado === 'aprobado' ? 'text-emerald-800' : 'text-red-800'}`}>
                                         <MessageSquare className="w-4 h-4" /> Comentarios de Resolución
                                     </h4>
-                                    <p className={`text-sm ${selectedRequest.estado === 'Aprobado' ? 'text-emerald-900' : 'text-red-900'}`}>
-                                        {selectedRequest.comentariosResolucion}
+                                    <p className={`text-sm ${selectedRequest.estado === 'aprobado' ? 'text-emerald-900' : 'text-red-900'}`}>
+                                        {selectedRequest.historial_estados[selectedRequest.historial_estados.length - 1].comentario}
                                     </p>
                                 </div>
                             )}
@@ -248,17 +267,22 @@ export default function CheckedReqView() {
                             <div className="grid grid-cols-2 gap-x-4 gap-y-6">
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><User className="w-3.5 h-3.5" />Alumno</p>
-                                    <p className="text-base font-bold text-gray-900">{selectedRequest.alumno}</p>
+                                    <p className="text-base font-bold text-gray-900">{selectedRequest.nombre_estudiante}</p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Hash className="w-3.5 h-3.5" />Código</p>
-                                    <p className="text-base font-bold text-gray-900">{selectedRequest.codigo}</p>
+                                    <p className="text-base font-bold text-gray-900">N/A</p>
                                 </div>
                                 
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha de Expedición</p>
-                                    <p className="text-base font-medium text-gray-900">{selectedRequest.fecha}</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
+                                    <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_inicio).toLocaleDateString()}</p>
                                 </div>
+                                <div className="col-span-2 sm:col-span-1">
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
+                                    <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_fin).toLocaleDateString()}</p>
+                                </div>
+                                
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Motivo / Causa</p>
                                     <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-orange-100 text-orange-800">
@@ -268,36 +292,38 @@ export default function CheckedReqView() {
                                 
                                 <div className="col-span-2">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Descripción</p>
-                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm text-gray-700 leading-relaxed min-h-[60px]">
-                                        {selectedRequest.descripcion}
+                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm text-gray-700 leading-relaxed min-h-[60px] whitespace-pre-wrap">
+                                        {selectedRequest.descripcion || 'Sin descripción.'}
                                     </div>
                                 </div>
                             </div>
 
                             {/* Documento Adjunto (Visualización/Descarga) */}
-                            <div className="pt-2">
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Archivo Adjunto</p>
-                                <div className="flex items-center justify-between p-4 bg-gray-50 border border-gray-100 rounded-2xl group transition-all hover:border-[var(--rose-200)] hover:bg-[var(--rose-50)]/30">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm border border-gray-100">
-                                            <FileText className="w-6 h-6 text-[var(--rose-600)]" />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-bold text-gray-900 line-clamp-1 group-hover:text-[var(--rose-700)] transition-colors">
-                                                {selectedRequest.archivo || 'documento_adjunto.pdf'}
-                                            </p>
-                                            <p className="text-xs text-gray-500 font-medium mt-0.5">Documento PDF</p>
-                                        </div>
+                            {selectedRequest.evidencias && selectedRequest.evidencias.length > 0 && (
+                                <div className="pt-2">
+                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</h4>
+                                    <div className="flex flex-col gap-2">
+                                        {selectedRequest.evidencias.map((ev, idx) => (
+                                            <a 
+                                                key={idx} 
+                                                href={`http://127.0.0.1:8000${ev.ruta_imagen}`} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="flex items-center p-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-[var(--rose-50)] hover:border-[var(--rose-200)] transition-colors group w-full"
+                                            >
+                                                <div className="bg-white p-2 rounded-lg shadow-sm mr-3 text-[var(--rose-600)]">
+                                                    <Paperclip size={18} />
+                                                </div>
+                                                <div className="flex-1 mr-4">
+                                                    <p className="text-sm font-bold text-gray-800 line-clamp-1">{ev.nombre_original}</p>
+                                                    <p className="text-xs text-gray-500 uppercase tracking-wider">{ev.tipo_archivo.split('/')[1] || 'Archivo'}</p>
+                                                </div>
+                                                <ExternalLink size={16} className="text-gray-400 group-hover:text-[var(--rose-600)] transition-colors" />
+                                            </a>
+                                        ))}
                                     </div>
-                                    <button 
-                                        className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:border-[var(--rose-300)] hover:bg-rose-50 transition-all flex items-center gap-2 shadow-sm font-semibold text-sm"
-                                        title="Descargar archivo"
-                                    >
-                                        <Download className="w-4 h-4" />
-                                        <span className="hidden sm:inline">Descargar</span>
-                                    </button>
                                 </div>
-                            </div>
+                            )}
                         </div>
 
                         {/* Footer del Modal */}

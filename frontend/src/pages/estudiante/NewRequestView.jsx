@@ -73,7 +73,21 @@ export default function NewRequestView() {
                 fecha_fin: new Date(formData.fecha_fin).toISOString()
             };
             
-            await api.post('/solicitudes/', payload);
+            // 1. Crear la solicitud base
+            const response = await api.post('/solicitudes/', payload);
+            const solicitudCreada = response.data;
+            
+            // 2. Si hay documento adjunto, subirlo
+            if (formData.documento) {
+                const fileData = new FormData();
+                fileData.append('file', formData.documento);
+                
+                await api.post(`/solicitudes/${solicitudCreada.id}/evidencia`, fileData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                    }
+                });
+            }
             
             setSubmitStatus('success');
             setTimeout(() => {
