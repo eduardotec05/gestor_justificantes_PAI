@@ -103,7 +103,10 @@ async def get_todas_solicitudes(
             detail="No tienes permisos para ver todas las solicitudes."
         )
 
-    solicitudes = await solicitud_service.get_todas_solicitudes(db)
+    # El coordinador solo ve los justificantes de su propia carrera
+    carrera_filter = current_user.carrera if current_user.rol == "coordinador" else None
+
+    solicitudes = await solicitud_service.get_todas_solicitudes(db, carrera=carrera_filter)
     
     results = []
     for sol in solicitudes:

@@ -72,9 +72,20 @@ async def get_solicitudes_by_estudiante(
     return [SolicitudInDB(**sol) for sol in solicitudes]
 
 
-async def get_todas_solicitudes(db: AsyncIOMotorDatabase) -> List[SolicitudInDB]:
-    """Obtiene todas las solicitudes (para el coordinador)."""
-    cursor = db.solicitudes.find().sort("fecha_inicio", -1)
+async def get_todas_solicitudes(db: AsyncIOMotorDatabase, carrera: Optional[str] = None) -> List[SolicitudInDB]:
+    """Obtiene todas las solicitudes (para el coordinador). Filtra por carrera si se especifica."""
+    query = {}
+    if carrera:
+        # Encontrar todos los usuarios de la carrera
+        cursor_users = db.usuarios.find({"carrera": carrera}, {"_id": 1})
+        users = await cursor_users.to_list(length=None)
+        user_ids = [u["_id"] for u in users]
+        # Si no hay usuarios en esa carrera, no habrá solicitudes
+        if not user_ids:
+            return []
+        query["estudiante_id"] = {"$in": user_ids}
+
+    cursor = db.solicitudes.find(query).sort("fecha_inicio", -1)
     solicitudes = await cursor.to_list(length=500)
     return [SolicitudInDB(**sol) for sol in solicitudes]
 

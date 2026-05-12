@@ -206,17 +206,35 @@ export default function Register() {
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <GraduationCap size={18} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
                   </div>
-                  <input
-                    type="text"
+                  <select
                     name="carrera"
                     value={formData.carrera}
                     onChange={handleChange}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl border-2 outline-none transition-all duration-300"
-                    style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: 'var(--rose-900)' }}
-                    placeholder="Ej. Ingeniería en Computación"
-                    onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
-                    onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
-                  />
+                    className="w-full pl-11 pr-4 py-3 rounded-xl border-2 outline-none transition-all duration-300 appearance-none cursor-pointer"
+                    style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: formData.carrera ? 'var(--rose-900)' : 'var(--rose-900)', opacity: formData.carrera ? 1 : 0.7 }}
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; e.target.style.opacity = 1; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; if(!formData.carrera) e.target.style.opacity = 0.7; }}
+                    required
+                  >
+                    <option value="" disabled>Selecciona tu carrera</option>
+                    <option value="Licenciatura en Abogado">Licenciatura en Abogado</option>
+                    <option value="Licenciatura en Administración">Licenciatura en Administración</option>
+                    <option value="Licenciatura en Cirujano Dentista">Licenciatura en Cirujano Dentista</option>
+                    <option value="Licenciatura en Contaduría Pública">Licenciatura en Contaduría Pública</option>
+                    <option value="Licenciatura en Enfermería">Licenciatura en Enfermería</option>
+                    <option value="Licenciatura en Medicina Veterinaria y Zootecnia">Licenciatura en Medicina Veterinaria y Zootecnia</option>
+                    <option value="Licenciatura en Médico Cirujano y Partero">Licenciatura en Médico Cirujano y Partero</option>
+                    <option value="Licenciatura en Negocios Internacionales">Licenciatura en Negocios Internacionales</option>
+                    <option value="Licenciatura en Nutrición">Licenciatura en Nutrición</option>
+                    <option value="Licenciatura en Psicología">Licenciatura en Psicología</option>
+                    <option value="Licenciatura en Químico Farmacéutico Biólogo">Licenciatura en Químico Farmacéutico Biólogo</option>
+                    <option value="Ingeniería Agroindustrial">Ingeniería Agroindustrial</option>
+                    <option value="Ingeniería en Computación">Ingeniería en Computación</option>
+                    <option value="Ingeniería en Sistemas Pecuarios">Ingeniería en Sistemas Pecuarios</option>
+                  </select>
+                  <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none">
+                    <svg className="w-4 h-4 text-[var(--rose-700)] opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
                 </div>
               </div>
 
