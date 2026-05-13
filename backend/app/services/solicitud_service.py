@@ -13,6 +13,8 @@ from bson import ObjectId
 from app.schemas.auth import UsuarioPublico
 from app.models.solicitud import SolicitudInDB, HistorialEstado
 from app.schemas.solicitud import SolicitudCreate, SolicitudUpdateEstado
+from app.services.pdf_service import generar_pdf_justificante
+import os
 
 
 def generar_folio() -> str:
@@ -114,10 +116,45 @@ async def update_solicitud_estado(
         "fecha": datetime.now(timezone.utc)
     }
 
+    update_data = {"estado": data.estado}
+    
+    if data.estado == "aprobado":
+        # Generar PDF
+        estudiante = await db.usuarios.find_one({"_id": sol_doc["estudiante_id"]})
+        coordinador = await db.usuarios.find_one({"_id": ObjectId(coordinador_id)})
+        nombre_coord = "El Coordinador"
+        if coordinador:
+            nombre_coord = f"{coordinador.get('nombre', '')} {coordinador.get('apellidos', '')}".strip()
+
+        if estudiante:
+            output_dir = "uploads/justificantes"
+            os.makedirs(output_dir, exist_ok=True)
+            output_path = f"{output_dir}/{sol_doc['folio'].replace('/', '-')}.pdf"
+            
+            try:
+                generar_pdf_justificante(
+                    folio=sol_doc["folio"],
+                    nombre_estudiante=sol_doc["nombre_estudiante"],
+                    codigo_estudiante=estudiante.get("codigo_estudiante", "N/A"),
+                    carrera=estudiante.get("carrera", "N/A"),
+                    motivo=sol_doc["motivo"],
+                    fecha_inicio=sol_doc["fecha_inicio"],
+                    fecha_fin=sol_doc["fecha_fin"],
+                    nombre_coordinador=nombre_coord,
+                    output_path=output_path
+                )
+                
+                update_data["archivo_generado"] = {
+                    "ruta_archivo": f"/{output_path}",
+                    "fecha_generado": datetime.now(timezone.utc)
+                }
+            except Exception as e:
+                print(f"Error generando PDF: {e}")
+
     result = await db.solicitudes.find_one_and_update(
         {"_id": ObjectId(solicitud_id)},
         {
-            "$set": {"estado": data.estado},
+            "$set": update_data,
             "$push": {"historial_estados": nuevo_historial}
         },
         return_document=True

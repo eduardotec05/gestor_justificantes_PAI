@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PlusCircle, FileText, Calendar, Clock, ChevronRight } from 'lucide-react';
+import { PlusCircle, FileText, Calendar, Clock, ChevronRight, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
@@ -136,11 +136,24 @@ export default function HomepageStudent() {
                                                         </div>
                                                     </div>
                                                     
-                                                    <div className="pt-3 border-t border-gray-50 flex justify-between items-center">
+                                                    <div className="pt-3 border-t border-gray-50 flex justify-between items-center flex-wrap gap-2">
                                                         <span className="text-xs font-medium text-gray-400">Hace {Math.floor((new Date() - new Date(sol.historial_estados[0]?.fecha || Date.now())) / (1000 * 60 * 60 * 24))} días</span>
-                                                        <div className="flex items-center text-xs font-bold text-[var(--rose-700)] opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0 duration-300">
-                                                            Ver detalles <ChevronRight size={14} className="ml-1" />
-                                                        </div>
+                                                        
+                                                        {sol.estado === 'aprobado' && sol.archivo_generado ? (
+                                                            <a 
+                                                                href={`http://127.0.0.1:8000${sol.archivo_generado.ruta_archivo}`} 
+                                                                target="_blank" 
+                                                                rel="noopener noreferrer"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                className="flex items-center text-xs font-bold text-white bg-[var(--rose-700)] px-3 py-1.5 rounded-lg hover:bg-[var(--rose-800)] transition-colors shadow-sm"
+                                                            >
+                                                                <Download size={14} className="mr-1" /> Descargar PDF
+                                                            </a>
+                                                        ) : (
+                                                            <div className="flex items-center text-xs font-bold text-[var(--rose-700)] opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0 duration-300">
+                                                                Ver detalles <ChevronRight size={14} className="ml-1" />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             ))}
