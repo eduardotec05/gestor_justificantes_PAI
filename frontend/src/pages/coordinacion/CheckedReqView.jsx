@@ -324,6 +324,28 @@ export default function CheckedReqView() {
                                     </div>
                                 </div>
                             )}
+                            {/* Documento Generado (PDF Justificante Oficial) */}
+                            {selectedRequest.estado === 'aprobado' && selectedRequest.archivo_generado && (
+                                <div className="pt-2 border-t border-gray-100">
+                                    <h4 className="text-sm font-bold text-[var(--rose-700)] uppercase tracking-wider mb-2 flex items-center gap-2">
+                                        <FileText className="w-4 h-4" /> Justificante Oficial Generado
+                                    </h4>
+                                    <a 
+                                        href={`http://127.0.0.1:8000${selectedRequest.archivo_generado.ruta_archivo}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="flex items-center p-4 bg-[var(--rose-50)] border-2 border-[var(--rose-200)] rounded-xl hover:bg-[var(--rose-100)] transition-all group w-full shadow-sm"
+                                    >
+                                        <div className="bg-white p-3 rounded-xl shadow-sm mr-4 text-[var(--rose-700)] group-hover:scale-110 transition-transform">
+                                            <Download size={24} strokeWidth={2.5} />
+                                        </div>
+                                        <div className="flex-1 mr-4">
+                                            <p className="text-base font-extrabold text-[var(--rose-900)]">Descargar Justificante PDF</p>
+                                            <p className="text-xs text-[var(--rose-700)] font-medium mt-0.5">Generado el {new Date(selectedRequest.archivo_generado.fecha_generado).toLocaleDateString()}</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            )}
                         </div>
 
                         {/* Footer del Modal */}
