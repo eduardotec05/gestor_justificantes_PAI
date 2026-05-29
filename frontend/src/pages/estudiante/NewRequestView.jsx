@@ -1,10 +1,12 @@
 import React, { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2 } from 'lucide-react';
 import api from '../../api/axios';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
 
 export default function NewRequestView() {
+    const navigate = useNavigate();
     const fileInputRef = useRef(null);
     const [formData, setFormData] = useState({
         motivo: '',
@@ -16,6 +18,7 @@ export default function NewRequestView() {
     const [isDragging, setIsDragging] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
+    const [showModal, setShowModal] = useState(false);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -89,11 +92,11 @@ export default function NewRequestView() {
                 });
             }
             
-            setSubmitStatus('success');
-            setTimeout(() => {
-                setSubmitStatus(null);
-                setFormData({ motivo: '', fecha_inicio: '', fecha_fin: '', justificacion: '', documento: null });
-            }, 3000);
+            setFormData({ motivo: '', fecha_inicio: '', fecha_fin: '', justificacion: '', documento: null });
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+            setShowModal(true);
         } catch (error) {
             console.error("Error al crear la solicitud:", error.response?.data || error);
             alert("Ocurrió un error al enviar la solicitud: " + JSON.stringify(error.response?.data || error.message));
@@ -297,6 +300,55 @@ export default function NewRequestView() {
                     </div>
                 </div>
             </div>
+
+            {/* Modal de éxito y redirección interactiva */}
+            {showModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    {/* Overlay de fondo difuminado */}
+                    <div 
+                        className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity duration-300 animate-in fade-in"
+                        onClick={() => setShowModal(false)}
+                    />
+                    
+                    {/* Contenedor del Modal */}
+                    <div className="bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-2xl border border-white/60 p-8 md:p-10 max-w-md w-full relative z-10 transform scale-100 transition-all duration-300 animate-in fade-in zoom-in-95">
+                        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] rounded-t-[2rem]"></div>
+                        
+                        <div className="flex flex-col items-center text-center space-y-6">
+                            <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center shrink-0 border border-emerald-100 shadow-inner">
+                                <CheckCircle size={36} />
+                            </div>
+                            
+                            <div className="space-y-2">
+                                <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
+                                    ¡Solicitud Enviada!
+                                </h3>
+                                <p className="text-gray-500 font-medium leading-relaxed">
+                                    Tu solicitud de justificante ha sido registrada de manera exitosa en el sistema. ¿Qué deseas hacer ahora?
+                                </p>
+                            </div>
+                            
+                            <div className="w-full space-y-3 pt-2">
+                                <button
+                                    onClick={() => {
+                                        setShowModal(false);
+                                        navigate('/my-requests');
+                                    }}
+                                    className="w-full bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:brightness-110 active:scale-[0.98] transition-all duration-200 px-6 py-4 rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2"
+                                >
+                                    Ir a Mis Solicitudes
+                                </button>
+                                <button
+                                    onClick={() => setShowModal(false)}
+                                    className="w-full bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:brightness-110 active:scale-[0.98] transition-all duration-200 px-6 py-4 rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2"
+                                >
+                                    Quedarse Aquí
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

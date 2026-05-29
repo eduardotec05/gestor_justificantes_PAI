@@ -28,7 +28,7 @@ export default function StudentsReq() {
     }, []);
 
     const getStatusStyle = (estado) => {
-        switch(estado) {
+        switch (estado) {
             case 'aprobado': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
             case 'rechazado': return 'bg-red-50 text-red-700 border-red-200';
             case 'pendiente': return 'bg-amber-50 text-amber-700 border-amber-200';
@@ -38,7 +38,7 @@ export default function StudentsReq() {
     };
 
     const getStatusIcon = (estado) => {
-        switch(estado) {
+        switch (estado) {
             case 'aprobado': return <CheckCircle className="w-3.5 h-3.5" />;
             case 'rechazado': return <XCircle className="w-3.5 h-3.5" />;
             case 'pendiente': return <Clock className="w-3.5 h-3.5" />;
@@ -49,12 +49,12 @@ export default function StudentsReq() {
 
     const filteredRequests = requests.filter(req => {
         const matchesSearch = req.folio.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                              req.motivo.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                              req.estado.toLowerCase().includes(searchTerm.toLowerCase());
-                              
+            req.motivo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            req.estado.toLowerCase().includes(searchTerm.toLowerCase());
+
         const matchesTab = activeTab === 'Todas' ? true :
-                           activeTab === 'Pendientes' ? (req.estado === 'pendiente' || req.estado === 'requiere_cambios') :
-                           (req.estado === 'aprobado' || req.estado === 'rechazado');
+            activeTab === 'Pendientes' ? (req.estado === 'pendiente' || req.estado === 'requiere_cambios') :
+                (req.estado === 'aprobado' || req.estado === 'rechazado');
 
         return matchesSearch && matchesTab;
     });
@@ -81,38 +81,31 @@ export default function StudentsReq() {
                                 </p>
                             </div>
 
-                            <div className='flex items-center gap-3'>
-                                <button className='flex items-center justify-center px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 font-semibold text-sm hover:bg-gray-50 hover:text-[var(--rose-700)] hover:border-gray-300 transition-all shadow-sm'>
-                                    <Filter className='w-4 h-4 mr-2' />
-                                    Filtrar
-                                </button>
-                            </div>
+
                         </div>
 
                         {/* Tabs & Search */}
                         <div className='flex flex-col xl:flex-row gap-6 justify-between bg-white p-2 rounded-2xl shadow-sm border border-gray-100'>
-                            
+
                             {/* Pestañas (Tabs) */}
                             <div className='flex items-center p-1 bg-gray-50/80 rounded-xl overflow-x-auto border border-gray-100'>
                                 {['Todas', 'Pendientes', 'Revisadas'].map((tab) => (
                                     <button
                                         key={tab}
                                         onClick={() => setActiveTab(tab)}
-                                        className={`flex items-center px-5 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap transition-all duration-300 ${
-                                            activeTab === tab 
-                                                ? 'bg-white text-[var(--rose-700)] shadow-sm' 
+                                        className={`flex items-center px-5 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap transition-all duration-300 ${activeTab === tab
+                                                ? 'bg-white text-[var(--rose-700)] shadow-sm'
                                                 : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100/50'
-                                        }`}
+                                            }`}
                                     >
                                         {tab}
-                                        <span className={`ml-2 px-2 py-0.5 rounded-full text-xs font-bold ${
-                                            activeTab === tab 
-                                                ? 'bg-rose-100 text-[var(--rose-800)]' 
+                                        <span className={`ml-2 px-2 py-0.5 rounded-full text-xs font-bold ${activeTab === tab
+                                                ? 'bg-rose-100 text-[var(--rose-800)]'
                                                 : 'bg-gray-200 text-gray-600'
-                                        }`}>
-                                            {tab === 'Todas' ? requests.length : 
-                                             tab === 'Pendientes' ? requests.filter(r => r.estado === 'pendiente' || r.estado === 'requiere_cambios').length : 
-                                             requests.filter(r => r.estado === 'aprobado' || r.estado === 'rechazado').length}
+                                            }`}>
+                                            {tab === 'Todas' ? requests.length :
+                                                tab === 'Pendientes' ? requests.filter(r => r.estado === 'pendiente' || r.estado === 'requiere_cambios').length :
+                                                    requests.filter(r => r.estado === 'aprobado' || r.estado === 'rechazado').length}
                                         </span>
                                     </button>
                                 ))}
@@ -137,25 +130,27 @@ export default function StudentsReq() {
                         <div className='bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden'>
                             <div className='overflow-x-auto'>
                                 <table className='w-full text-left border-collapse'>
-                                    <thead>
-                                        <tr className='bg-gray-50 border-b border-gray-100'>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><FileText className='w-4 h-4' /> Folio</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><Calendar className='w-4 h-4' /> Fecha</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><Tag className='w-4 h-4' /> Motivo</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'> Estado</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right'>
-                                                Acciones
-                                            </th>
-                                        </tr>
-                                    </thead>
+                                    {filteredRequests.length > 0 && (
+                                        <thead>
+                                            <tr className='bg-gray-50 border-b border-gray-100'>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><FileText className='w-4 h-4' /> Folio</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><Calendar className='w-4 h-4' /> Fecha</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><Tag className='w-4 h-4' /> Motivo</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'> Estado</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right'>
+                                                    Acciones
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                    )}
                                     <tbody className='divide-y divide-gray-50'>
                                         {filteredRequests.map((req) => (
                                             <tr key={req.id} className='hover:bg-gray-50/80 transition-colors group cursor-pointer' onClick={() => { setSelectedRequest(req); setIsModalOpen(true); }}>
@@ -181,7 +176,7 @@ export default function StudentsReq() {
                                                     </span>
                                                 </td>
                                                 <td className='py-4 px-6 text-right'>
-                                                    <button 
+                                                    <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setSelectedRequest(req);
@@ -248,14 +243,14 @@ export default function StudentsReq() {
                                     Folio: {selectedRequest.folio}
                                 </p>
                             </div>
-                            <button 
+                            <button
                                 onClick={() => setIsModalOpen(false)}
                                 className="p-2 rounded-full text-gray-400 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        
+
                         {/* Body del Modal */}
                         <div className="p-6 space-y-6 flex-1 overflow-y-auto max-h-[70vh]">
                             {/* Grid de Información */}
@@ -270,7 +265,7 @@ export default function StudentsReq() {
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Tag className="w-3.5 h-3.5" />Motivo Declarado</p>
                                     <p className="text-base font-semibold text-gray-800 capitalize">{selectedRequest.motivo.replace('_', ' ')}</p>
                                 </div>
-                                
+
                                 <div className="col-span-2">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Motivos y Descripción</p>
                                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm text-gray-700 leading-relaxed min-h-[60px]">
@@ -295,7 +290,7 @@ export default function StudentsReq() {
                                                 <p className="text-xs text-gray-500 font-medium mt-0.5">Subido el {new Date(selectedRequest.evidencias[0].fecha_subida).toLocaleDateString()}</p>
                                             </div>
                                         </div>
-                                        <button 
+                                        <button
                                             className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transiton-all flex items-center gap-2 shadow-sm font-semibold text-sm"
                                             title="Descargar o ver archivo"
                                         >
@@ -333,21 +328,21 @@ export default function StudentsReq() {
 
                         {/* Footer del Modal */}
                         <div className="px-6 py-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
-                                <button 
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 font-semibold text-sm shadow-sm transition-all"
+                            <button
+                                onClick={() => setIsModalOpen(false)}
+                                className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 font-semibold text-sm shadow-sm transition-all"
+                            >
+                                Cerrar Detalles
+                            </button>
+                            {selectedRequest.estado === 'aprobado' && (
+                                <button
+                                    onClick={() => { }}
+                                    className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md transition-all flex items-center gap-2"
                                 >
-                                    Cerrar Detalles
+                                    <Download className="w-4 h-4" />
+                                    Descargar Constancia Oficial
                                 </button>
-                                {selectedRequest.estado === 'aprobado' && (
-                                    <button 
-                                        onClick={() => {}}
-                                        className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md transition-all flex items-center gap-2"
-                                    >
-                                        <Download className="w-4 h-4" />
-                                        Descargar Constancia Oficial
-                                    </button>
-                                )}
+                            )}
                         </div>
                     </div>
                 </div>
