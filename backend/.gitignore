@@ -81,3 +81,26 @@ cover/
 dmypy.json
 
 *pdf
+
+# ─── Archivos subidos por usuarios ───────────────────────────────────────────
+# Ignorar todo el contenido de uploads/ (imágenes, PDFs, evidencias, avatares)
+# pero conservar la estructura de carpetas en el repo con archivos .gitkeep
+uploads/avatars/*
+uploads/evidencias/*
+uploads/justificantes/*
+# Permitir los .gitkeep para mantener las carpetas en el repo
+!uploads/avatars/.gitkeep
+!uploads/evidencias/.gitkeep
+!uploads/justificantes/.gitkeep
+
+# Formatos de imagen explícitos (por si hay imágenes fuera de uploads/)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.svg
+*.ico
+*.bmp
+*.tiff
+*.heic

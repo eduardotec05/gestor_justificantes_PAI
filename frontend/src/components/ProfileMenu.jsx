@@ -1,21 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { CircleUserRound, User, Settings, LogOut } from 'lucide-react';
+import React, { useState } from 'react';
+import { CircleUserRound, User, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
-    const [avatar, setAvatar] = useState(localStorage.getItem('profileImage') || null);
     const navigate = useNavigate();
     const { logout, user } = useAuth();
 
-    useEffect(() => {
-        const updateAvatar = () => {
-            setAvatar(localStorage.getItem('profileImage') || null);
-        };
-        window.addEventListener('profileImageChanged', updateAvatar);
-        return () => window.removeEventListener('profileImageChanged', updateAvatar);
-    }, []);
+    // La foto de perfil viene directamente del contexto (persiste en el backend).
+    // Se actualiza automáticamente cuando updateUser() es llamado desde UserProfileView.
+    const avatar = user?.foto_perfil || null;
 
     return (
         <div className="relative">

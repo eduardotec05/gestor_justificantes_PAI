@@ -11,9 +11,10 @@ Endpoints:
   POST /reset-password    → Cambiar contraseña con el token
 """
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, UploadFile, File, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from motor.motor_asyncio import AsyncIOMotorDatabase
+import os, shutil, uuid
 
 from app.core.database import get_db
 from app.dependencies import get_current_active_user
@@ -121,6 +122,64 @@ async def me(
     Requiere: Authorization: Bearer <access_token>
     """
     return current_user
+
+
+# ─── Subir foto de perfil ───────────────────────────────────────────────────────────────
+
+@router.post(
+    "/upload-avatar",
+    response_model=UsuarioPublico,
+    summary="Subir o actualizar foto de perfil",
+)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: UsuarioPublico = Depends(get_current_active_user),
+    db: AsyncIOMotorDatabase = Depends(get_db),
+) -> UsuarioPublico:
+    """
+    Sube una imagen como foto de perfil del usuario autenticado.
+    El archivo se guarda en uploads/avatars/ con un nombre único.
+    Actualiza el campo foto_perfil en la base de datos.
+    """
+    # Validar que sea imagen
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El archivo debe ser una imagen (jpg, png, webp, etc.).",
+        )
+
+    # Crear directorio si no existe
+    avatars_dir = "uploads/avatars"
+    os.makedirs(avatars_dir, exist_ok=True)
+
+    # Borrar avatar anterior si existía
+    col = db["usuarios"]
+    from bson import ObjectId
+    doc = await col.find_one({"_id": ObjectId(current_user.id)})
+    if doc and doc.get("foto_perfil"):
+        old_path = os.path.join(avatars_dir, doc["foto_perfil"])
+        if os.path.exists(old_path):
+            os.remove(old_path)
+
+    # Generar nombre único para el archivo
+    ext = os.path.splitext(file.filename or "avatar")[1] or ".jpg"
+    filename = f"{current_user.id}_{uuid.uuid4().hex[:8]}{ext}"
+    file_path = os.path.join(avatars_dir, filename)
+
+    # Guardar el archivo
+    with open(file_path, "wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+
+    # Actualizar la base de datos
+    await col.update_one(
+        {"_id": ObjectId(current_user.id)},
+        {"$set": {"foto_perfil": filename}},
+    )
+
+    # Devolver usuario actualizado
+    updated_doc = await col.find_one({"_id": ObjectId(current_user.id)})
+    from app.services.auth_service import _usuario_to_public
+    return _usuario_to_public(updated_doc)
 
 
 # ─── Recuperación de contraseña ───────────────────────────────────────────────

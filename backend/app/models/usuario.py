@@ -49,5 +49,6 @@ class UsuarioInDB(BaseModel):
     zona_horaria: Optional[str] = None
     activo: bool = True
     creado_en: Optional[datetime] = None
+    foto_perfil: Optional[str] = None   # ruta relativa dentro de uploads/avatars/
 
     model_config = {"populate_by_name": True, "arbitrary_types_allowed": True}

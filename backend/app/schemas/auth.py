@@ -103,6 +103,7 @@ class UsuarioPublico(BaseModel):
     zona_horaria: Optional[str] = None
     activo: bool
     creado_en: Optional[datetime] = None
+    foto_perfil: Optional[str] = None  # URL completa que el frontend puede usar directamente
 
 
 class TokenResponse(BaseModel):
