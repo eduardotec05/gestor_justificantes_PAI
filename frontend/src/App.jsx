@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationsProvider } from './context/NotificationsContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/shared/Login.jsx';
@@ -19,28 +20,30 @@ import NotificationsView from './pages/shared/NotificationsView.jsx';
 function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          
-          {/* Rutas de Coordinador */}
-          <Route path="/home-coord" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><HomepageCoord /></ProtectedRoute>} />
-          <Route path="/pending-requests" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><PendingReqView /></ProtectedRoute>} />
-          <Route path="/checked-requests" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><CheckedReqView /></ProtectedRoute>} />
-          <Route path="/stats" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><StatsView /></ProtectedRoute>} />
-          
-          {/* Rutas de Estudiante */}
-          <Route path="/home-student" element={<ProtectedRoute allowedRoles={['estudiante']}><HomepageStudent /></ProtectedRoute>} />
-          <Route path="/my-requests" element={<ProtectedRoute allowedRoles={['estudiante']}><StudentsReq /></ProtectedRoute>} />
-          <Route path="/new-request" element={<ProtectedRoute allowedRoles={['estudiante']}><NewRequestView /></ProtectedRoute>} />
-          
-          {/* Rutas Compartidas */}
-          <Route path="/profile" element={<ProtectedRoute><UserProfileView /></ProtectedRoute>} />
-          <Route path="/notifications" element={<ProtectedRoute><NotificationsView /></ProtectedRoute>} />
-        </Routes>
-      </Router>
+      <NotificationsProvider>
+        <Router>
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            
+            {/* Rutas de Coordinador */}
+            <Route path="/home-coord" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><HomepageCoord /></ProtectedRoute>} />
+            <Route path="/pending-requests" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><PendingReqView /></ProtectedRoute>} />
+            <Route path="/checked-requests" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><CheckedReqView /></ProtectedRoute>} />
+            <Route path="/stats" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><StatsView /></ProtectedRoute>} />
+            
+            {/* Rutas de Estudiante */}
+            <Route path="/home-student" element={<ProtectedRoute allowedRoles={['estudiante']}><HomepageStudent /></ProtectedRoute>} />
+            <Route path="/my-requests" element={<ProtectedRoute allowedRoles={['estudiante']}><StudentsReq /></ProtectedRoute>} />
+            <Route path="/new-request" element={<ProtectedRoute allowedRoles={['estudiante']}><NewRequestView /></ProtectedRoute>} />
+            
+            {/* Rutas Compartidas */}
+            <Route path="/profile" element={<ProtectedRoute><UserProfileView /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsView /></ProtectedRoute>} />
+          </Routes>
+        </Router>
+      </NotificationsProvider>
     </AuthProvider>
   );
 }
