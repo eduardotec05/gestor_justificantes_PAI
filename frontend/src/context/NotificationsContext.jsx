@@ -64,10 +64,11 @@ export const NotificationsProvider = ({ children }) => {
         setLoading(true);
         try {
             const readIds = getReadIds();
-            const isStudent = user.rol === 'estudiante';
+            const rol = user.rol; // 'estudiante' | 'coordinador' | 'admin'
             let notifs = [];
 
-            if (isStudent) {
+            if (rol === 'estudiante') {
+                // Estudiante: ve el resultado de sus solicitudes procesadas
                 const response = await api.get('/solicitudes/me');
                 const procesadas = response.data.filter(s => s.estado !== 'pendiente');
                 notifs = procesadas.map(s => {
@@ -85,13 +86,29 @@ export const NotificationsProvider = ({ children }) => {
                         read: readIds.has(`sol_${s.id}`),
                     };
                 });
-            } else {
+
+            } else if (rol === 'coordinador') {
+                // Coordinador: ve las solicitudes pendientes de sus alumnos
                 const response = await api.get('/solicitudes/');
                 const pendientes = response.data.filter(s => s.estado === 'pendiente');
                 notifs = pendientes.map(s => ({
                     id: `sol_${s.id}`,
                     title: 'Nueva solicitud recibida',
-                    body: `${s.nombre_estudiante} envió un justificante (Folio: ${s.folio}).`,
+                    body: `${s.nombre_estudiante} envió un justificante para validación (Folio: ${s.folio}).`,
+                    time: getTimeAgo(s.fecha_inicio),
+                    dateForSort: new Date(s.fecha_inicio),
+                    type: 'pending',
+                    read: readIds.has(`sol_${s.id}`),
+                }));
+
+            } else if (rol === 'admin') {
+                // Admin: ve TODAS las solicitudes pendientes del sistema
+                const response = await api.get('/solicitudes/');
+                const pendientes = response.data.filter(s => s.estado === 'pendiente');
+                notifs = pendientes.map(s => ({
+                    id: `sol_${s.id}`,
+                    title: 'Solicitud pendiente de revisión',
+                    body: `${s.nombre_estudiante} envió un justificante (Folio: ${s.folio}). Pendiente de atención por coordinación.`,
                     time: getTimeAgo(s.fecha_inicio),
                     dateForSort: new Date(s.fecha_inicio),
                     type: 'pending',

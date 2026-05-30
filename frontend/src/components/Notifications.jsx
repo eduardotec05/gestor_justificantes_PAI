@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { Bell, Check, Clock, XCircle, Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotifications } from '../context/NotificationsContext';
+import { useAuth } from '../context/AuthContext';
 
 const TYPE_ICON = {
     success: <div className="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0"><Check size={15} strokeWidth={2.5} /></div>,
@@ -22,6 +23,7 @@ const TYPE_ICON = {
 export default function Notifications() {
     const [open, setOpen] = useState(false);
     const navigate = useNavigate();
+    const { user } = useAuth();
     const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
 
     // Solo las no leídas en el dropdown
@@ -38,11 +40,9 @@ export default function Notifications() {
 
     const handleViewAll = () => {
         setOpen(false);
-        const isCoord = window.location.pathname.includes('coord') ||
-            window.location.pathname.includes('pending') ||
-            window.location.pathname.includes('checked') ||
-            window.location.pathname.includes('stats');
-        navigate('/notifications', { state: { role: isCoord ? 'coordinator' : 'student' } });
+        // Usar rol real del usuario — admin comparte vista de coordinador
+        const role = user?.rol === 'estudiante' ? 'student' : 'coordinator';
+        navigate('/notifications', { state: { role } });
     };
 
     return (
