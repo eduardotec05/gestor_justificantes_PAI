@@ -47,8 +47,9 @@ async def shutdown():
 
 # ─── Rutas ────────────────────────────────────────────────────────────────────
 
-# Crear directorio si no existe
+# Crear directorios si no existen
 os.makedirs("uploads/evidencias", exist_ok=True)
+os.makedirs("uploads/avatars", exist_ok=True)
 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 app.include_router(api_router, prefix="/api/v1")

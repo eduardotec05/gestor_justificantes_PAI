@@ -6,26 +6,48 @@ import SidebarStudent from '../../components/SidebarStudent';
 import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../api/axios';
 
 export default function UserProfileView() {
     const navigate = useNavigate();
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const fileInputRef = useRef(null);
-    const [profileImage, setProfileImage] = useState(localStorage.getItem('profileImage') || null);
+    const [uploading, setUploading] = useState(false);
+    // La imagen viene directamente del usuario en contexto (persiste en el backend)
+    const [profileImage, setProfileImage] = useState(user?.foto_perfil || null);
 
-    const handleImageChange = (e) => {
+    // Sincronizar si el user cambia (ej. al refrescar el token)
+    useEffect(() => {
+        setProfileImage(user?.foto_perfil || null);
+    }, [user?.foto_perfil]);
+
+    const handleImageChange = async (e) => {
         const file = e.target.files[0];
-        if (file && file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const base64String = reader.result;
-                setProfileImage(base64String);
-                localStorage.setItem('profileImage', base64String);
-                window.dispatchEvent(new Event('profileImageChanged'));
-            };
-            reader.readAsDataURL(file);
-        } else if (file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
             alert('Por favor, selecciona un archivo de imagen válido.');
+            return;
+        }
+        setUploading(true);
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            const response = await api.post('/auth/upload-avatar', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            const updatedUser = response.data;
+            // Actualizar el contexto global y el estado local
+            updateUser({ foto_perfil: updatedUser.foto_perfil });
+            setProfileImage(updatedUser.foto_perfil);
+            // Notificar al header para que actualice el avatar
+            window.dispatchEvent(new CustomEvent('profileImageChanged', {
+                detail: { url: updatedUser.foto_perfil }
+            }));
+        } catch (err) {
+            console.error('Error al subir la foto:', err);
+            alert('No se pudo subir la imagen. Intenta de nuevo.');
+        } finally {
+            setUploading(false);
         }
     };
 
@@ -104,11 +126,16 @@ export default function UserProfileView() {
                                                 )}
                                             </div>
                                             <button 
-                                                onClick={() => fileInputRef.current?.click()}
-                                                className="absolute bottom-0 right-0 bg-[var(--rose-700)] text-white p-2 rounded-full shadow-md hover:scale-110 transition-transform cursor-pointer border-2 border-white"
-                                                title="Cambiar foto de perfil"
+                                                onClick={() => !uploading && fileInputRef.current?.click()}
+                                                className={`absolute bottom-0 right-0 text-white p-2 rounded-full shadow-md border-2 border-white transition-all ${uploading ? 'bg-gray-400 cursor-not-allowed' : 'bg-[var(--rose-700)] hover:scale-110 cursor-pointer'}`}
+                                                title={uploading ? 'Subiendo...' : 'Cambiar foto de perfil'}
+                                                disabled={uploading}
                                             >
-                                                <Camera size={16} />
+                                                {uploading ? (
+                                                    <svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" strokeOpacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10" /></svg>
+                                                ) : (
+                                                    <Camera size={16} />
+                                                )}
                                             </button>
                                             <input 
                                                 type="file" 

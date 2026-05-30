@@ -45,6 +45,9 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def _usuario_to_public(doc: dict) -> UsuarioPublico:
     """Convierte un documento MongoDB a UsuarioPublico."""
+    # Construir la URL completa del avatar si existe
+    foto = doc.get("foto_perfil")
+    foto_url = f"http://localhost:8000/uploads/avatars/{foto}" if foto else None
     return UsuarioPublico(
         id=str(doc["_id"]),
         codigo_estudiante=doc["codigo_estudiante"],
@@ -56,6 +59,7 @@ def _usuario_to_public(doc: dict) -> UsuarioPublico:
         zona_horaria=doc.get("zona_horaria"),
         activo=doc.get("activo", True),
         creado_en=doc.get("creado_en"),
+        foto_perfil=foto_url,
     )
 
 

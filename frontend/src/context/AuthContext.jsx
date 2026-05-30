@@ -78,8 +78,13 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Permite actualizar los datos del usuario en memoria (ej. tras cambiar foto de perfil)
+  const updateUser = (updatedData) => {
+    setUser((prev) => ({ ...prev, ...updatedData }));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, registerUser, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, registerUser, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
