@@ -13,7 +13,6 @@ import SidebarCoord from '../../components/SidebarCoord';
 import HeaderStudent from '../../components/HeaderStudent';
 import SidebarStudent from '../../components/SidebarStudent';
 import { Bell, BellRing, Check, Clock, XCircle, Info, CheckCheck } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 import { useNotifications } from '../../context/NotificationsContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -35,15 +34,14 @@ function TypeIcon({ type, read }) {
 // ─── Componente principal ─────────────────────────────────────────────────────
 
 export default function NotificationsView() {
-    const location = useLocation();
     const { user } = useAuth();
     const { notifications, unreadCount, markAsRead, markAllAsRead, loading } = useNotifications();
 
-    // Determinar rol
-    const roleFromState = location.state?.role;
-    if (roleFromState) localStorage.setItem('userRole', roleFromState);
-    const role = roleFromState || localStorage.getItem('userRole') || 'student';
-    const isStudent = role === 'estudiante' || role === 'student';
+    // Derivar layout del rol real del usuario autenticado
+    // admin comparte el layout de coordinador
+    const rol = user?.rol || 'estudiante';
+    const isStudent = rol === 'estudiante';
+    const isCoordOrAdmin = rol === 'coordinador' || rol === 'admin';
 
     const unread = notifications.filter(n => !n.read);
     const read   = notifications.filter(n =>  n.read);
