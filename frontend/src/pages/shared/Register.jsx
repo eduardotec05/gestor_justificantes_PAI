@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, User, Mail, GraduationCap } from 'lucide-react';
+import { Lock, User, Mail, GraduationCap, Eye, EyeOff } from 'lucide-react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoCUAltos from '../../assets/logo-cualtos.png';
@@ -21,6 +21,8 @@ export default function Register() {
   
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Redirigir automáticamente si ya está logueado
   if (user) {
@@ -95,7 +97,7 @@ export default function Register() {
               </div>
 
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
-                Crear Cuenta
+                Crear cuenta
               </h1>
               
               {error && (
@@ -112,7 +114,7 @@ export default function Register() {
               {/* Código */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
-                  Código de Estudiante *
+                  Código de estudiante *
                 </label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -137,7 +139,7 @@ export default function Register() {
                 {/* Nombre */}
                 <div className="space-y-1.5">
                   <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
-                    Nombre *
+                    Nombre(s) *
                   </label>
                   <input
                     type="text"
@@ -165,7 +167,7 @@ export default function Register() {
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-xl border-2 outline-none transition-all duration-300"
                     style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: 'var(--rose-900)' }}
-                    placeholder="Pérez"
+                    placeholder="García"
                     onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
                     onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                     required
@@ -176,7 +178,7 @@ export default function Register() {
               {/* Email */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
-                  Correo Electrónico *
+                  Correo electrónico *
                 </label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -249,17 +251,28 @@ export default function Register() {
                       <Lock size={16} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
                     </div>
                     <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       name="password"
                       value={formData.password}
                       onChange={handleChange}
-                      className="w-full pl-9 pr-3 py-3 rounded-xl border-2 outline-none transition-all duration-300 text-sm"
+                      className="w-full pl-9 pr-8 py-3 rounded-xl border-2 outline-none transition-all duration-300 text-sm"
                       style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: 'var(--rose-900)' }}
                       placeholder="Mínimo 8 caract."
                       onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
                       onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                       required
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center transition-opacity"
+                      style={{ color: 'var(--rose-700)', opacity: 0.7 }}
+                      onMouseOver={(e) => e.currentTarget.style.opacity = 1}
+                      onMouseOut={(e) => e.currentTarget.style.opacity = 0.7}
+                      tabIndex={-1}
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
                   </div>
                 </div>
 
@@ -272,17 +285,28 @@ export default function Register() {
                       <Lock size={16} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
                     </div>
                     <input
-                      type="password"
+                      type={showConfirmPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleChange}
-                      className="w-full pl-9 pr-3 py-3 rounded-xl border-2 outline-none transition-all duration-300 text-sm"
+                      className="w-full pl-9 pr-8 py-3 rounded-xl border-2 outline-none transition-all duration-300 text-sm"
                       style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: 'var(--rose-900)' }}
                       placeholder="Repetir contr."
                       onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
                       onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                       required
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center transition-opacity"
+                      style={{ color: 'var(--rose-700)', opacity: 0.7 }}
+                      onMouseOver={(e) => e.currentTarget.style.opacity = 1}
+                      onMouseOut={(e) => e.currentTarget.style.opacity = 0.7}
+                      tabIndex={-1}
+                    >
+                      {showConfirmPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
                   </div>
                 </div>
               </div>
@@ -309,7 +333,7 @@ export default function Register() {
                   }
                 }}
               >
-                {loading ? 'Registrando...' : 'Registrar Cuenta'}
+                {loading ? 'Registrando...' : 'Registrar cuenta'}
               </button>
               
               <div className="text-center mt-4">

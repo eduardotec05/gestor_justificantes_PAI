@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Lock, User } from 'lucide-react';
+import { Lock, User, Eye, EyeOff } from 'lucide-react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoCUAltos from '../../assets/logo-cualtos.png';
@@ -12,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Redirigir automáticamente si ya está logueado
   if (user) {
@@ -85,7 +86,7 @@ export default function Login() {
               {/* Input */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
-                  Código de Estudiante
+                  Código de estudiante
                 </label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -101,7 +102,7 @@ export default function Login() {
                       borderColor: 'transparent',
                       color: 'var(--rose-900)'
                     }}
-                    placeholder="Código de Estudiante"
+                    placeholder="Código de estudiante"
                     onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
                     onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                     required
@@ -124,10 +125,10 @@ export default function Login() {
                     <Lock size={18} style={{ color: 'var(--rose-700)' }} className="opacity-70 group-focus-within:opacity-100 transition-opacity" />
                   </div>
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
+                    className="w-full pl-11 pr-11 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
                     style={{
                       backgroundColor: 'rgba(223, 217, 216, 0.4)',
                       borderColor: 'transparent',
@@ -138,6 +139,17 @@ export default function Login() {
                     onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                     required
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center transition-opacity"
+                    style={{ color: 'var(--rose-700)', opacity: 0.7 }}
+                    onMouseOver={(e) => e.currentTarget.style.opacity = 1}
+                    onMouseOut={(e) => e.currentTarget.style.opacity = 0.7}
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
                 </div>
               </div>
 
@@ -163,7 +175,7 @@ export default function Login() {
                   }
                 }}
               >
-                {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
+                {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
               </button>
               <div className="text-center mt-4 pb-2">
                 <span className="text-sm font-medium" style={{ color: 'var(--rose-900)' }}>
