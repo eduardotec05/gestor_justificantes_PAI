@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2, AlertTriangle, Clock } from 'lucide-react';
+import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2, AlertTriangle, Clock, Eye } from 'lucide-react';
 import api from '../../api/axios';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
@@ -20,6 +20,19 @@ export default function NewRequestView() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
     const [showModal, setShowModal] = useState(false);
+    const [showPdfPreview, setShowPdfPreview] = useState(false);
+    const [pdfObjectUrl, setPdfObjectUrl] = useState(null);
+
+    // Crear/revocar URL de objeto cuando cambia el documento
+    useEffect(() => {
+        if (formData.documento) {
+            const url = URL.createObjectURL(formData.documento);
+            setPdfObjectUrl(url);
+            return () => URL.revokeObjectURL(url);
+        } else {
+            setPdfObjectUrl(null);
+        }
+    }, [formData.documento]);
     const [deadlineError, setDeadlineError] = useState(null); // { valid, deadline, businessDaysElapsed }
 
     // Validar plazo de 5 días hábiles cada vez que cambia la fecha de fin
@@ -307,14 +320,24 @@ export default function NewRequestView() {
                                                     </p>
                                                 </div>
                                             </div>
-                                            <button 
-                                                type="button" 
-                                                onClick={removeFile}
-                                                className="shrink-0 flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 transition-colors border border-red-100"
-                                            >
-                                                <X size={18} />
-                                                Quitar archivo
-                                            </button>
+                                            <div className="flex shrink-0 gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setShowPdfPreview(true)}
+                                                    className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-[var(--rose-700)] bg-rose-50 hover:bg-rose-100 transition-colors border border-rose-100"
+                                                >
+                                                    <Eye size={18} />
+                                                    Vista previa
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={removeFile}
+                                                    className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700 transition-colors border border-red-100"
+                                                >
+                                                    <X size={18} />
+                                                    Quitar
+                                                </button>
+                                            </div>
                                         </div>
                                     )}
                                 </div>
@@ -392,6 +415,47 @@ export default function NewRequestView() {
                                     Quedarse Aquí
                                 </button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal de vista previa del PDF */}
+            {showPdfPreview && pdfObjectUrl && (
+                <div className="fixed inset-0 z-50 flex flex-col">
+                    <div
+                        className="absolute inset-0 bg-gray-900/70 backdrop-blur-sm"
+                        onClick={() => setShowPdfPreview(false)}
+                    />
+                    <div className="relative z-10 flex flex-col w-full h-full max-w-5xl mx-auto my-6 px-4">
+                        <div className="flex items-center justify-between bg-white rounded-t-2xl px-6 py-3 shadow-lg border-b border-gray-100">
+                            <div className="flex items-center gap-3">
+                                <div className="w-9 h-9 bg-rose-100 text-[var(--rose-700)] rounded-xl flex items-center justify-center">
+                                    <File size={18} />
+                                </div>
+                                <div>
+                                    <p className="font-bold text-gray-800 text-sm leading-tight truncate max-w-[280px] sm:max-w-md">
+                                        {formData.documento?.name}
+                                    </p>
+                                    <p className="text-xs text-gray-400 font-medium">
+                                        {formData.documento ? (formData.documento.size / (1024 * 1024)).toFixed(2) : '—'} MB • Vista previa
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setShowPdfPreview(false)}
+                                className="flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors text-sm"
+                            >
+                                <X size={16} />
+                                Cerrar
+                            </button>
+                        </div>
+                        <div className="flex-1 bg-gray-100 rounded-b-2xl overflow-hidden shadow-2xl">
+                            <iframe
+                                src={pdfObjectUrl}
+                                title="Vista previa del documento"
+                                className="w-full h-full border-0"
+                            />
                         </div>
                     </div>
                 </div>
