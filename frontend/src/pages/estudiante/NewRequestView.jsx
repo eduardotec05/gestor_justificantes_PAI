@@ -45,8 +45,25 @@ export default function NewRequestView() {
         }
     }, [formData.fecha_fin]);
 
+    // Fecha de hoy en formato YYYY-MM-DD (para el atributo max de fecha_inicio)
+    const today = new Date().toLocaleDateString('sv-SE'); // sv-SE produce YYYY-MM-DD de forma nativa
+
+    const [sundayError, setSundayError] = useState(null); // 'fecha_inicio' | 'fecha_fin' | null
+
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+        // Validar que no sea domingo
+        if ((name === 'fecha_inicio' || name === 'fecha_fin') && value) {
+            const day = new Date(value + 'T00:00:00').getDay(); // 0 = domingo
+            if (day === 0) {
+                setSundayError(name);
+                // No actualizamos el estado: dejamos el campo vacío
+                setFormData(prev => ({ ...prev, [name]: '' }));
+                e.target.value = '';
+                return;
+            }
+        }
+        setSundayError(null);
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
@@ -200,6 +217,7 @@ export default function NewRequestView() {
                                                 name="fecha_inicio"
                                                 value={formData.fecha_inicio}
                                                 onChange={handleInputChange}
+                                                max={today}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
@@ -215,11 +233,23 @@ export default function NewRequestView() {
                                                 value={formData.fecha_fin}
                                                 onChange={handleInputChange}
                                                 min={formData.fecha_inicio || undefined}
+                                                max={today}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
                                         </div>
                                     </div>
+
+                                    {/* Error: domingo seleccionado */}
+                                    {sundayError && (
+                                        <div className="flex items-center gap-3 p-4 rounded-2xl border bg-red-50 border-red-200 text-red-800 text-sm font-medium">
+                                            <AlertTriangle size={18} className="text-red-600 shrink-0" />
+                                            <p>
+                                                <strong>Día no válido:</strong> No puedes seleccionar un domingo como fecha de{' '}
+                                                {sundayError === 'fecha_inicio' ? 'inicio' : 'fin'}. Por favor elige un día hábil.
+                                            </p>
+                                        </div>
+                                    )}
 
                                     {/* Advertencia de plazo */}
                                     {deadlineError && (
