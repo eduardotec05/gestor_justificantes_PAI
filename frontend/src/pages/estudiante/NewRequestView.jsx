@@ -1,9 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2 } from 'lucide-react';
+import { UploadCloud, FileText, Calendar, Info, X, ShieldAlert, CheckCircle, File, Loader2, AlertTriangle, Clock } from 'lucide-react';
 import api from '../../api/axios';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
+import { validateDeadline } from '../../utils/businessDays';
 
 export default function NewRequestView() {
     const navigate = useNavigate();
@@ -19,6 +20,17 @@ export default function NewRequestView() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null);
     const [showModal, setShowModal] = useState(false);
+    const [deadlineError, setDeadlineError] = useState(null); // { valid, deadline, businessDaysElapsed }
+
+    // Validar plazo de 5 días hábiles cada vez que cambia la fecha de fin
+    useEffect(() => {
+        if (formData.fecha_fin) {
+            const result = validateDeadline(formData.fecha_fin);
+            setDeadlineError(result);
+        } else {
+            setDeadlineError(null);
+        }
+    }, [formData.fecha_fin]);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -119,7 +131,7 @@ export default function NewRequestView() {
                     <div className="w-full max-w-4xl mx-auto">
                         <div className="mb-8">
                             <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--rose-950)' }}>
-                                Nueva Solicitud
+                                Nueva solicitud
                             </h1>
                             <p className="text-gray-500 text-lg font-medium max-w-2xl">
                                 Completa el formulario de manera clara y adjunta la evidencia correspondiente en formato PDF.
@@ -153,9 +165,9 @@ export default function NewRequestView() {
                                             >
                                                 <option value="" disabled>Selecciona un motivo...</option>
                                                 <option value="enfermedad">Enfermedad</option>
-                                                <option value="causas_academicas">Causas Académicas</option>
-                                                <option value="asuntos_personales">Asuntos Personales</option>
-                                                <option value="participacion_eventos">Participación en Eventos</option>
+                                                <option value="causas_academicas">Causas académicas</option>
+                                                <option value="asuntos_personales">Asuntos personales</option>
+                                                <option value="participacion_eventos">Participación en eventos</option>
                                                 <option value="otro">Otro</option>
                                             </select>
                                             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-gray-500">
@@ -189,11 +201,46 @@ export default function NewRequestView() {
                                                 name="fecha_fin"
                                                 value={formData.fecha_fin}
                                                 onChange={handleInputChange}
+                                                min={formData.fecha_inicio || undefined}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
                                         </div>
                                     </div>
+
+                                    {/* Advertencia de plazo */}
+                                    {deadlineError && (
+                                        <div className={`flex items-start gap-3 p-4 rounded-2xl border text-sm font-medium ${
+                                            deadlineError.valid
+                                                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                                                : 'bg-red-50 border-red-200 text-red-800'
+                                        }`}>
+                                            {deadlineError.valid ? (
+                                                <Clock size={18} className="text-emerald-600 mt-0.5 shrink-0" />
+                                            ) : (
+                                                <AlertTriangle size={18} className="text-red-600 mt-0.5 shrink-0" />
+                                            )}
+                                            <div>
+                                                {deadlineError.valid ? (
+                                                    <>
+                                                        <p className="font-bold">Plazo vigente ✓</p>
+                                                        <p className="mt-0.5 text-emerald-700">
+                                                            Tienes hasta el <strong>{deadlineError.deadline.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</strong> para enviar tu solicitud
+                                                            ({deadlineError.businessDaysElapsed} día{deadlineError.businessDaysElapsed !== 1 ? 's' : ''} hábil{deadlineError.businessDaysElapsed !== 1 ? 'es' : ''} transcurrido{deadlineError.businessDaysElapsed !== 1 ? 's' : ''} de 5).
+                                                        </p>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <p className="font-bold">Plazo vencido — No se puede enviar</p>
+                                                        <p className="mt-0.5 text-red-700">
+                                                            Han transcurrido <strong>{deadlineError.businessDaysElapsed} días hábiles</strong> desde que reanudaste actividades.
+                                                            El plazo máximo de 5 días hábiles venció el <strong>{deadlineError.deadline.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</strong>.
+                                                        </p>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className="space-y-3">
@@ -275,9 +322,9 @@ export default function NewRequestView() {
                                 <div className="pt-6 mt-8 border-t border-gray-100 flex justify-end">
                                     <button 
                                         type="submit" 
-                                        disabled={isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion}
+                                        disabled={isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || (deadlineError && !deadlineError.valid)}
                                         className={`relative overflow-hidden px-10 py-4 rounded-2xl font-bold text-lg transition-all shadow-lg flex items-center gap-3
-                                            ${(isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion) 
+                                            ${(isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || (deadlineError && !deadlineError.valid)) 
                                                 ? 'bg-gray-300 text-gray-500 shadow-none cursor-not-allowed' 
                                                 : 'bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:-translate-y-1 hover:brightness-110 active:scale-95'
                                             }`}
@@ -289,7 +336,7 @@ export default function NewRequestView() {
                                             </>
                                         ) : (
                                             <>
-                                                Enviar Solicitud
+                                                Enviar solicitud
                                                 <CheckCircle size={24} />
                                             </>
                                         )}
