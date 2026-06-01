@@ -9,6 +9,8 @@ import { validateDeadline } from '../../utils/businessDays';
 export default function NewRequestView() {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+
+    // ── Estados ────────────────────────────────────────────────────────
     const [formData, setFormData] = useState({
         motivo: '',
         fecha_inicio: '',
@@ -22,7 +24,13 @@ export default function NewRequestView() {
     const [showModal, setShowModal] = useState(false);
     const [showPdfPreview, setShowPdfPreview] = useState(false);
     const [pdfObjectUrl, setPdfObjectUrl] = useState(null);
+    const [deadlineError, setDeadlineError] = useState(null);
+    const [sundayError, setSundayError] = useState(null);
 
+    // Fecha de hoy en formato YYYY-MM-DD (sv-SE produce YYYY-MM-DD de forma nativa)
+    const today = new Date().toLocaleDateString('sv-SE');
+
+    // ── Efectos ────────────────────────────────────────────────────────
     // Crear/revocar URL de objeto cuando cambia el documento
     useEffect(() => {
         if (formData.documento) {
@@ -33,31 +41,23 @@ export default function NewRequestView() {
             setPdfObjectUrl(null);
         }
     }, [formData.documento]);
-    const [deadlineError, setDeadlineError] = useState(null); // { valid, deadline, businessDaysElapsed }
 
     // Validar plazo de 5 días hábiles cada vez que cambia la fecha de fin
     useEffect(() => {
         if (formData.fecha_fin) {
-            const result = validateDeadline(formData.fecha_fin);
-            setDeadlineError(result);
+            setDeadlineError(validateDeadline(formData.fecha_fin));
         } else {
             setDeadlineError(null);
         }
     }, [formData.fecha_fin]);
 
-    // Fecha de hoy en formato YYYY-MM-DD (para el atributo max de fecha_inicio)
-    const today = new Date().toLocaleDateString('sv-SE'); // sv-SE produce YYYY-MM-DD de forma nativa
-
-    const [sundayError, setSundayError] = useState(null); // 'fecha_inicio' | 'fecha_fin' | null
-
+    // ── Manejadores ────────────────────────────────────────────────────
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        // Validar que no sea domingo
+        // Bloquear domingos
         if ((name === 'fecha_inicio' || name === 'fecha_fin') && value) {
-            const day = new Date(value + 'T00:00:00').getDay(); // 0 = domingo
-            if (day === 0) {
+            if (new Date(value + 'T00:00:00').getDay() === 0) {
                 setSundayError(name);
-                // No actualizamos el estado: dejamos el campo vacío
                 setFormData(prev => ({ ...prev, [name]: '' }));
                 e.target.value = '';
                 return;
