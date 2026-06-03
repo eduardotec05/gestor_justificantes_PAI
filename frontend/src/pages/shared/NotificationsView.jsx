@@ -12,9 +12,10 @@ import HeaderCoord from '../../components/HeaderCoord';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderStudent from '../../components/HeaderStudent';
 import SidebarStudent from '../../components/SidebarStudent';
-import { Bell, BellRing, Check, Clock, XCircle, Info, CheckCheck } from 'lucide-react';
+import { Bell, BellRing, Check, Clock, XCircle, Info, CheckCheck, ArrowLeft } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationsContext';
 import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 // ─── Icono por tipo de notificación ──────────────────────────────────────────
 
@@ -35,6 +36,7 @@ function TypeIcon({ type, read }) {
 
 export default function NotificationsView() {
     const { user } = useAuth();
+    const navigate = useNavigate();
     const { notifications, unreadCount, markAsRead, markAllAsRead, loading } = useNotifications();
 
     // Derivar layout del rol real del usuario autenticado
@@ -58,16 +60,25 @@ export default function NotificationsView() {
 
                         {/* Título y acciones */}
                         <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                            <div>
-                                <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight flex items-center gap-3">
-                                    <BellRing size={32} className="text-[var(--rose-700)]" />
-                                    Centro de Notificaciones
-                                </h1>
-                                <p className="text-gray-500 font-medium mt-2">
-                                    {unreadCount > 0
-                                        ? <span>Tienes <span className="text-[var(--rose-700)] font-bold">{unreadCount}</span> notificación{unreadCount !== 1 ? 'es' : ''} sin leer.</span>
-                                        : 'Todas las notificaciones han sido leídas.'}
-                                </p>
+                            <div className="flex items-start gap-4">
+                                <button 
+                                    onClick={() => navigate(isStudent ? '/home-student' : '/home-coord')}
+                                    className="mt-1 p-2 rounded-full text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-colors bg-white border border-gray-200 shadow-sm flex-shrink-0"
+                                    title="Volver a Inicio"
+                                >
+                                    <ArrowLeft size={24} strokeWidth={2.5} />
+                                </button>
+                                <div>
+                                    <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight flex items-center gap-3">
+                                        <BellRing size={32} className="text-[var(--rose-700)]" />
+                                        Centro de Notificaciones
+                                    </h1>
+                                    <p className="text-gray-500 font-medium mt-2">
+                                        {unreadCount > 0
+                                            ? <span>Tienes <span className="text-[var(--rose-700)] font-bold">{unreadCount}</span> notificación{unreadCount !== 1 ? 'es' : ''} sin leer.</span>
+                                            : 'Todas las notificaciones han sido leídas.'}
+                                    </p>
+                                </div>
                             </div>
                             {unreadCount > 0 && (
                                 <button
