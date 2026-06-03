@@ -80,12 +80,7 @@ export default function CheckedReqView() {
                                 </p>
                             </div>
 
-                            <div className='flex items-center gap-3'>
-                                <button className='flex items-center justify-center px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-gray-700 font-semibold text-sm hover:bg-gray-50 hover:text-[var(--rose-700)] hover:border-gray-300 transition-all shadow-sm'>
-                                    <Filter className='w-4 h-4 mr-2' />
-                                    Filtros
-                                </button>
-                            </div>
+
                         </div>
 
                         {/* Search and Stats */}
@@ -130,25 +125,27 @@ export default function CheckedReqView() {
                         <div className='bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden'>
                             <div className='overflow-x-auto'>
                                 <table className='w-full text-left border-collapse'>
-                                    <thead>
-                                        <tr className='bg-gray-50 border-b border-gray-100'>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><User className='w-4 h-4' /> Alumno / Carrera</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><Hash className='w-4 h-4' /> Código</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                Estado
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
-                                                <div className='flex items-center gap-2'><Calendar className='w-4 h-4' /> Fecha Emitida</div>
-                                            </th>
-                                            <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right'>
-                                                Acciones
-                                            </th>
-                                        </tr>
-                                    </thead>
+                                    {filteredRequests.length > 0 && (
+                                        <thead>
+                                            <tr className='bg-gray-50 border-b border-gray-100'>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><User className='w-4 h-4' /> Alumno / Carrera</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><Hash className='w-4 h-4' /> Código</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    Estado
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                                                    <div className='flex items-center gap-2'><Calendar className='w-4 h-4' /> Fecha Emitida</div>
+                                                </th>
+                                                <th className='py-4 px-6 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right'>
+                                                    Acciones
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                    )}
                                     <tbody className='divide-y divide-gray-50'>
                                         {filteredRequests.map((req) => (
                                             <tr key={req.id} className='hover:bg-gray-50/80 transition-colors group cursor-pointer'>
@@ -179,7 +176,7 @@ export default function CheckedReqView() {
                                                     </p>
                                                 </td>
                                                 <td className='py-4 px-6 text-right'>
-                                                    <button 
+                                                    <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
                                                             setSelectedRequest(req);
@@ -241,14 +238,14 @@ export default function CheckedReqView() {
                                 </div>
                                 {getStatusBadge(selectedRequest.estado)}
                             </div>
-                            <button 
+                            <button
                                 onClick={() => setIsModalOpen(false)}
                                 className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        
+
                         {/* Body del Modal */}
                         <div className="p-6 space-y-6 flex-1 overflow-y-auto max-h-[70vh]">
                             {/* Comentarios de resolución si existen */}
@@ -273,7 +270,7 @@ export default function CheckedReqView() {
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Hash className="w-3.5 h-3.5" />Código</p>
                                     <p className="text-base font-bold text-gray-900">N/A</p>
                                 </div>
-                                
+
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
                                     <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_inicio).toLocaleDateString()}</p>
@@ -282,14 +279,14 @@ export default function CheckedReqView() {
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
                                     <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_fin).toLocaleDateString()}</p>
                                 </div>
-                                
+
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Motivo / Causa</p>
                                     <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-orange-100 text-orange-800">
                                         {selectedRequest.motivo}
                                     </span>
                                 </div>
-                                
+
                                 <div className="col-span-2">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Descripción</p>
                                     <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm text-gray-700 leading-relaxed min-h-[60px] whitespace-pre-wrap">
@@ -304,10 +301,10 @@ export default function CheckedReqView() {
                                     <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</h4>
                                     <div className="flex flex-col gap-2">
                                         {selectedRequest.evidencias.map((ev, idx) => (
-                                            <a 
-                                                key={idx} 
-                                                href={`http://127.0.0.1:8000${ev.ruta_imagen}`} 
-                                                target="_blank" 
+                                            <a
+                                                key={idx}
+                                                href={`http://127.0.0.1:8000${ev.ruta_imagen}`}
+                                                target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex items-center p-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-[var(--rose-50)] hover:border-[var(--rose-200)] transition-colors group w-full"
                                             >
@@ -330,9 +327,9 @@ export default function CheckedReqView() {
                                     <h4 className="text-sm font-bold text-[var(--rose-700)] uppercase tracking-wider mb-2 flex items-center gap-2">
                                         <FileText className="w-4 h-4" /> Justificante Oficial Generado
                                     </h4>
-                                    <a 
-                                        href={`http://127.0.0.1:8000${selectedRequest.archivo_generado.ruta_archivo}`} 
-                                        target="_blank" 
+                                    <a
+                                        href={`http://127.0.0.1:8000${selectedRequest.archivo_generado.ruta_archivo}`}
+                                        target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex items-center p-4 bg-[var(--rose-50)] border-2 border-[var(--rose-200)] rounded-xl hover:bg-[var(--rose-100)] transition-all group w-full shadow-sm"
                                     >
@@ -350,7 +347,7 @@ export default function CheckedReqView() {
 
                         {/* Footer del Modal */}
                         <div className="px-6 py-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-4 rounded-b-2xl">
-                            <button 
+                            <button
                                 onClick={() => setIsModalOpen(false)}
                                 className="px-5 py-2.5 rounded-xl text-gray-700 font-semibold text-sm hover:bg-gray-200 shadow-sm transition-colors border border-gray-300 bg-white"
                             >
