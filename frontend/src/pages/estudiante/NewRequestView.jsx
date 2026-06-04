@@ -108,6 +108,12 @@ export default function NewRequestView() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        if (!formData.documento) {
+            alert('Debes adjuntar un documento PDF como evidencia para enviar la solicitud.');
+            return;
+        }
+        
         setIsSubmitting(true);
         
         try {
@@ -375,9 +381,9 @@ export default function NewRequestView() {
                                 <div className="pt-6 mt-8 border-t border-gray-100 flex justify-end">
                                     <button 
                                         type="submit" 
-                                        disabled={isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || (deadlineError && !deadlineError.valid)}
+                                        disabled={isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || !formData.documento || (deadlineError && !deadlineError.valid)}
                                         className={`relative overflow-hidden px-10 py-4 rounded-2xl font-bold text-lg transition-all shadow-lg flex items-center gap-3
-                                            ${(isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || (deadlineError && !deadlineError.valid)) 
+                                            ${(isSubmitting || !formData.motivo || !formData.fecha_inicio || !formData.fecha_fin || !formData.justificacion || !formData.documento || (deadlineError && !deadlineError.valid)) 
                                                 ? 'bg-gray-300 text-gray-500 shadow-none cursor-not-allowed' 
                                                 : 'bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:-translate-y-1 hover:brightness-110 active:scale-95'
                                             }`}
