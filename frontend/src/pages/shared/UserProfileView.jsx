@@ -3,12 +3,14 @@ import HeaderCoord from '../../components/HeaderCoord';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderStudent from '../../components/HeaderStudent';
 import SidebarStudent from '../../components/SidebarStudent';
-import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera } from 'lucide-react';
+import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 
 export default function UserProfileView() {
     const { user, updateUser } = useAuth();
+    const navigate = useNavigate();
     const fileInputRef = useRef(null);
     const [uploading, setUploading] = useState(false);
     const [profileImage, setProfileImage] = useState(user?.foto_perfil || null);
@@ -71,8 +73,15 @@ export default function UserProfileView() {
                 {/* PAGE CONTENT */}
                 <div className="flex-1 overflow-y-auto p-6 sm:p-8">
                     <div className="max-w-4xl mx-auto">
-                        {/* Título */}
-                        <div className="mb-8">
+                        {/* Título y Volver */}
+                        <div className="mb-8 flex items-center gap-4">
+                            <button 
+                                onClick={() => navigate(isStudent ? '/home-student' : '/home-coord')}
+                                className="p-2 rounded-full text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-colors bg-white border border-gray-200 shadow-sm"
+                                title="Volver a Inicio"
+                            >
+                                <ArrowLeft size={24} strokeWidth={2.5} />
+                            </button>
                             <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight">Perfil de usuario</h1>
                         </div>
 
