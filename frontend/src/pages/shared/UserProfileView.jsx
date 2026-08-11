@@ -74,7 +74,7 @@ export default function UserProfileView() {
                 <div className="flex-1 overflow-y-auto p-6 sm:p-8">
                     <div className="max-w-4xl mx-auto">
                         {/* Título y Volver */}
-                        <div className="mb-8 flex items-center gap-4">
+                        <div className="mb-8 flex items-center gap-4 animate-fade-in-up">
                             <button 
                                 onClick={() => navigate(isStudent ? '/home-student' : '/home-coord')}
                                 className="p-2 rounded-full text-gray-500 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-colors bg-white border border-gray-200 shadow-sm"
@@ -86,7 +86,7 @@ export default function UserProfileView() {
                         </div>
 
                         {/* Tarjeta Principal de Perfil */}
-                        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+                        <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden animate-fade-in-up delay-100">
                             <div className="p-8 sm:p-12 relative">
 
                                 {/* Zona de Foto y Nombre */}

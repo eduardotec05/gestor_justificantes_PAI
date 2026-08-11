@@ -70,7 +70,7 @@ export default function StudentsReq() {
                     <div className='max-w-7xl mx-auto space-y-8'>
 
                         {/* Header Section */}
-                        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
+                        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight'>
                                     Mis Solicitudes
@@ -85,7 +85,7 @@ export default function StudentsReq() {
                         </div>
 
                         {/* Tabs & Search */}
-                        <div className='flex flex-col xl:flex-row gap-6 justify-between bg-white p-2 rounded-2xl shadow-sm border border-gray-100'>
+                        <div className='flex flex-col xl:flex-row gap-6 justify-between bg-white p-2 rounded-2xl shadow-sm border border-gray-100 animate-fade-in-up delay-100'>
 
                             {/* Pestañas (Tabs) */}
                             <div className='flex items-center p-1 bg-gray-50/80 rounded-xl overflow-x-auto border border-gray-100'>

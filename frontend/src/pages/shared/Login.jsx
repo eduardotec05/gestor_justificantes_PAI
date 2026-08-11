@@ -54,7 +54,7 @@ export default function Login() {
       <div className="w-full max-w-md relative z-10">
 
         {/* Login */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0">
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0 animate-fade-in-up">
 
           {/* Fondo */}
           <div className="p-6 md:p-8 text-center relative overflow-hidden pb-4">

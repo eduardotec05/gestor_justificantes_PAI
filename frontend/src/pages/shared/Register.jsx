@@ -83,7 +83,7 @@ export default function Register() {
       <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 rounded-full blur-3xl opacity-30 mix-blend-multiply pointer-events-none" style={{ backgroundColor: 'var(--rose-900)' }}></div>
 
       <div className="w-full max-w-md relative z-10 my-8">
-        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0">
+        <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20 mx-4 md:mx-0 animate-fade-in-up">
           
           {/* Fondo */}
           <div className="p-6 md:p-8 text-center relative overflow-hidden pb-4">
