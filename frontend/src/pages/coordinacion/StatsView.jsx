@@ -138,7 +138,7 @@ export default function StatsView() {
                     <div className='max-w-7xl mx-auto space-y-8'>
 
                         {/* Top Header */}
-                        <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4'>
+                        <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-3'>
                                     Panel de Estadísticas

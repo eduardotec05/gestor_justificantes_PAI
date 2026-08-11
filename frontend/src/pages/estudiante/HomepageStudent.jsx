@@ -73,7 +73,7 @@ export default function HomepageStudent() {
                 <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 pb-24 md:pb-8">
                     <div className="w-full max-w-5xl mx-auto space-y-6">
                         {/* Main Card inside Dashboard */}
-                        <div className="bg-white rounded-3xl shadow-xl border border-white/40 p-10 md:p-16 flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden">
+                        <div className="bg-white rounded-3xl shadow-xl border border-white/40 p-10 md:p-16 flex flex-col items-center justify-center min-h-[450px] relative overflow-hidden animate-fade-in-up">
 
                             <div className="absolute top-0 left-0 w-full h-2 bg-[var(--rose-700)]"></div>
 

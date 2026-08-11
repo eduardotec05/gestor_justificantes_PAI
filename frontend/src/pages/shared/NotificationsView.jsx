@@ -59,7 +59,7 @@ export default function NotificationsView() {
                     <div className="max-w-4xl mx-auto">
 
                         {/* Título y acciones */}
-                        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
                             <div className="flex items-start gap-4">
                                 <button 
                                     onClick={() => navigate(isStudent ? '/home-student' : '/home-coord')}

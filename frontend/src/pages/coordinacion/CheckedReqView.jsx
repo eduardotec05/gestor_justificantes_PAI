@@ -69,7 +69,7 @@ export default function CheckedReqView() {
                     <div className='max-w-7xl mx-auto space-y-8'>
 
                         {/* Header Section */}
-                        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
+                        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight'>
                                     Historial de Solicitudes
@@ -84,7 +84,7 @@ export default function CheckedReqView() {
                         </div>
 
                         {/* Search and Stats */}
-                        <div className='flex flex-col lg:flex-row gap-6 items-center justify-between bg-white p-2 rounded-2xl shadow-sm border border-gray-100'>
+                        <div className='flex flex-col lg:flex-row gap-6 items-center justify-between bg-white p-2 rounded-2xl shadow-sm border border-gray-100 animate-fade-in-up delay-100'>
                             <div className='relative w-full lg:w-96 flex-shrink-0'>
                                 <div className='absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none'>
                                     <Search className='h-5 w-5 text-gray-400' />

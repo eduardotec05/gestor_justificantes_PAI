@@ -4,7 +4,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 import bcrypt
 
 # Configuración básica
-MONGO_URI = "mongodb://localhost:27017"
+MONGO_URI = "mongodb://127.0.0.1:27017"
 DB_NAME = "GestionJustificantes"
 
 def hash_password(plain: str) -> str:

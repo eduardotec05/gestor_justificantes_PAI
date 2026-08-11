@@ -165,16 +165,19 @@ export default function NewRequestView() {
 
                 <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 relative custom-scrollbar pb-24 md:pb-8">
                     <div className="w-full max-w-4xl mx-auto">
-                        <div className="mb-8">
-                            <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--rose-950)' }}>
-                                Nueva solicitud
-                            </h1>
-                            <p className="text-gray-500 text-lg font-medium max-w-2xl">
-                                Completa el formulario de manera clara y adjunta la evidencia correspondiente en formato PDF.
-                            </p>
+                        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
+                            <div>
+                                <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+                                    Nueva Solicitud
+                                </h1>
+                                <p className="text-gray-500 mt-2 text-sm sm:text-base font-medium flex items-center">
+                                    <FileText className="w-4 h-4 mr-2 text-[var(--rose-700)]" />
+                                    Completa el formulario de manera clara y adjunta la evidencia correspondiente en formato PDF.
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-xl shadow-rose-900/5 border border-white/60 p-8 md:p-12 relative overflow-hidden">
+                        <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-xl shadow-rose-900/5 border border-white/60 p-8 md:p-12 relative overflow-hidden animate-fade-in-up delay-100">
                             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[var(--rose-500)] to-[var(--rose-800)]"></div>
 
                             {submitStatus === 'success' && (
