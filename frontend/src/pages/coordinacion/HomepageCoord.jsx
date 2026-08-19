@@ -12,12 +12,12 @@ const getGreeting = () => {
     return "Buenas noches";
 }
 
-const greetingEmoji = () => {
+ /* const greetingEmoji = () => {
     const hora = new Date().getHours();
     if (hora < 12) return "☀️";
     if (hora < 18) return "🌤️";
     return "🌙";
-}
+}*/
 
 const getStatusBadge = (estado) => {
     switch (estado) {
@@ -100,7 +100,7 @@ export default function HomepageCoord() {
                             <div className="absolute top-0 left-0 w-full h-2 bg-[var(--rose-700)]"></div>
 
                             <h2 className="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight text-center" style={{ color: 'var(--rose-900)' }}>
-                                {getGreeting()} {greetingEmoji()}
+                                {getGreeting()}
                             </h2>
 
                             <p className="text-gray-400 tracking-widest uppercase font-extrabold mb-12 text-center text-sm md:text-base">
