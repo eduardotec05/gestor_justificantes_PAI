@@ -28,10 +28,20 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    allow_origin_regex=".*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+from starlette.middleware.base import BaseHTTPMiddleware
+
+class LogOriginMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        print("====== INCOMING ORIGIN ======", request.headers.get("origin"))
+        return await call_next(request)
+
+app.add_middleware(LogOriginMiddleware)
 
 # ─── Eventos de ciclo de vida ─────────────────────────────────────────────────
 
