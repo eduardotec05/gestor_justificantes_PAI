@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PlusCircle, FileText, Calendar, Clock, ChevronRight, Download } from 'lucide-react';
+import { PlusCircle, FileText, Calendar, Clock, ChevronRight, Download, CheckCircle, XCircle, BarChart3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
@@ -94,6 +94,26 @@ export default function HomepageStudent() {
                                         </div>
                                     );
                                 }
+
+                                const currentMonth = new Date().getMonth();
+                                const currentYear = new Date().getFullYear();
+                                
+                                const stats = solicitudes.reduce((acc, sol) => {
+                                    const lastUpdateDate = new Date(sol.historial_estados[0]?.fecha || Date.now());
+                                    const isCurrentMonth = lastUpdateDate.getMonth() === currentMonth && lastUpdateDate.getFullYear() === currentYear;
+                            
+                                    if (sol.estado === 'aprobado' && isCurrentMonth) {
+                                        acc.aprobadosMes++;
+                                    }
+                                    if (sol.estado === 'pendiente' || sol.estado === 'requiere_cambios') {
+                                        acc.pendientes++;
+                                    }
+                                    if (sol.estado === 'rechazado' && isCurrentMonth) {
+                                        acc.rechazadosMes++;
+                                    }
+                                    return acc;
+                                }, { aprobadosMes: 0, pendientes: 0, rechazadosMes: 0 });
+
                                 if (solicitudes.length === 0) {
                                     return (
                                         <div onClick={() => navigate('/new-request')} className="w-full mt-8 bg-gradient-to-br from-gray-50 to-white rounded-3xl border border-dashed border-gray-300 p-12 flex flex-col items-center justify-center text-center group transition-all duration-300 hover:border-[var(--rose-700)] hover:shadow-lg cursor-pointer">
@@ -109,8 +129,53 @@ export default function HomepageStudent() {
                                     );
                                 }
                                 return (
-                                    <div className="w-full mt-4 space-y-4">
-                                        <div className="flex justify-between items-end mb-6">
+                                    <div className="w-full mt-4 space-y-8">
+                                        {/* Dashboard Stats */}
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full animate-fade-in-up" style={{ animationDelay: '0.1s', animationFillMode: 'both' }}>
+                                            {/* Stat 1: Aprobados Mes */}
+                                            <div className="bg-gradient-to-br from-green-50 to-white rounded-2xl p-6 border border-green-100 shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                                                <div className="absolute -right-4 -top-4 w-24 h-24 bg-green-100 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"></div>
+                                                <div className="relative z-10 flex items-center gap-5">
+                                                    <div className="w-14 h-14 bg-green-100/80 rounded-2xl flex items-center justify-center shadow-sm">
+                                                        <CheckCircle size={28} className="text-green-600" strokeWidth={2} />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs uppercase tracking-wider text-green-700 font-bold mb-1">Aprobados Mes</p>
+                                                        <p className="text-3xl font-black text-gray-800">{stats.aprobadosMes}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            {/* Stat 2: En Proceso */}
+                                            <div className="bg-gradient-to-br from-amber-50 to-white rounded-2xl p-6 border border-amber-100 shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                                                <div className="absolute -right-4 -top-4 w-24 h-24 bg-amber-100 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"></div>
+                                                <div className="relative z-10 flex items-center gap-5">
+                                                    <div className="w-14 h-14 bg-amber-100/80 rounded-2xl flex items-center justify-center shadow-sm">
+                                                        <Clock size={28} className="text-amber-600" strokeWidth={2} />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs uppercase tracking-wider text-amber-700 font-bold mb-1">En Proceso</p>
+                                                        <p className="text-3xl font-black text-gray-800">{stats.pendientes}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Stat 3: Total Solicitudes */}
+                                            <div className="bg-gradient-to-br from-[var(--rose-50)] to-white rounded-2xl p-6 border border-[var(--rose-100)] shadow-sm hover:shadow-lg transition-all duration-300 relative overflow-hidden group">
+                                                <div className="absolute -right-4 -top-4 w-24 h-24 bg-[var(--rose-100)] rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"></div>
+                                                <div className="relative z-10 flex items-center gap-5">
+                                                    <div className="w-14 h-14 bg-[var(--rose-100)] rounded-2xl flex items-center justify-center shadow-sm">
+                                                        <BarChart3 size={28} className="text-[var(--rose-700)]" strokeWidth={2} />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs uppercase tracking-wider text-[var(--rose-800)] font-bold mb-1">Total Histórico</p>
+                                                        <p className="text-3xl font-black text-gray-800">{solicitudes.length}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex justify-between items-end mb-4 border-b border-gray-100 pb-4">
                                             <h3 className="text-xl font-bold text-gray-800">Tus Solicitudes Recientes</h3>
                                             <button onClick={() => navigate('/new-request')} className="text-sm font-bold text-[var(--rose-700)] hover:underline flex items-center gap-1">
                                                 <PlusCircle size={16} /> Nueva Solicitud
