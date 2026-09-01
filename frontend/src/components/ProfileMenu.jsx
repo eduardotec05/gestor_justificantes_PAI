@@ -1,35 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { CircleUserRound, User, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const containerRef = useRef(null);
     const navigate = useNavigate();
     const { logout, user } = useAuth();
 
-    // La foto de perfil viene directamente del contexto (persiste en el backend).
-    // Se actualiza automáticamente cuando updateUser() es llamado desde UserProfileView.
+    // Foto de perfil del contexto
     const avatar = user?.foto_perfil || null;
 
+    // Cerrar al hacer clic fuera
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (containerRef.current && !containerRef.current.contains(event.target)) {
+                setShowProfileMenu(false);
+            }
+        };
+
+        if (showProfileMenu) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [showProfileMenu]);
+
     return (
-        <div className="relative">
-            <div
+        <div className="relative" ref={containerRef}>
+            <button
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className='flex items-center space-x-4 cursor-pointer hover:opacity-80 transition-opacity border-l border-gray-200 pl-4'
+                className="flex items-center space-x-3 cursor-pointer border-l border-gray-200 pl-4 focus:outline-none group"
+                aria-label="Menú de perfil"
             >
-                <div className="p-0.5 rounded-full shadow-sm flex items-center justify-center overflow-hidden w-11 h-11 border-2" style={{ backgroundColor: 'var(--rose-50)', borderColor: 'var(--rose-200)', color: 'var(--rose-900)' }}>
+                <div 
+                    className="p-0.5 rounded-full shadow-sm flex items-center justify-center overflow-hidden w-11 h-11 border-2 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md group-active:scale-95" 
+                    style={{ backgroundColor: 'var(--rose-50)', borderColor: 'var(--rose-200)', color: 'var(--rose-900)' }}
+                >
                     {avatar ? (
                         <img src={avatar} alt="User Avatar" className="w-full h-full object-cover rounded-full" />
                     ) : (
                         <CircleUserRound size={26} strokeWidth={2} />
                     )}
                 </div>
-            </div>
+            </button>
 
-            {/* Dropdown del Perfil */}
+            {/* Dropdown del Perfil con animación */}
             {showProfileMenu && (
-                <div className="absolute top-14 right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 transform origin-top-right transition-all">
+                <div className="absolute top-14 right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 transform origin-top-right animate-dropdown">
                     <div className="p-2">
                         <div
                             onClick={() => {
@@ -40,7 +60,7 @@ export default function ProfileMenu() {
                                     window.location.pathname.includes('stats');
                                 navigate('/profile', { state: { role: isCoord ? 'coordinator' : 'student' } });
                             }}
-                            className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-colors text-gray-700 hover:text-[var(--rose-700)]"
+                            className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-all duration-200 text-gray-700 hover:text-[var(--rose-700)] hover:translate-x-1"
                         >
                             <User size={18} strokeWidth={2} />
                             <span className="text-sm font-semibold">Mi Perfil</span>
@@ -53,7 +73,7 @@ export default function ProfileMenu() {
                                 logout();
                                 navigate('/login');
                             }}
-                            className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-colors text-red-600"
+                            className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-all duration-200 text-red-600 hover:translate-x-1"
                         >
                             <LogOut size={18} strokeWidth={2} />
                             <span className="text-sm font-bold">Cerrar Sesión</span>

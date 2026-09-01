@@ -3,6 +3,7 @@ import SidebarCoord from '../../components/SidebarCoord';
 import HeaderCoord from '../../components/HeaderCoord';
 import { Search, Filter, Eye, Clock, FileText, User, Hash, Calendar, X, Download, CheckCircle, XCircle, Paperclip, ExternalLink } from 'lucide-react';
 import api from '../../api/axios';
+import { formatDate } from '../../utils/dateFormatter';
 
 export default function PendingReqView() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -12,8 +13,28 @@ export default function PendingReqView() {
     const [commentText, setCommentText] = useState('');
     const [pendingActionType, setPendingActionType] = useState(null);
     const [loading, setLoading] = useState(true);
-
     const [requests, setRequests] = useState([]);
+    const [isModalClosing, setIsModalClosing] = useState(false);
+    const [isCommentClosing, setIsCommentClosing] = useState(false);
+
+    const closeModal = () => {
+        setIsModalClosing(true);
+        setTimeout(() => {
+            setIsModalOpen(false);
+            setSelectedRequest(null);
+            setIsModalClosing(false);
+        }, 200);
+    };
+
+    const closeCommentModal = () => {
+        setIsCommentClosing(true);
+        setTimeout(() => {
+            setIsCommentModalOpen(false);
+            setIsCommentClosing(false);
+            setCommentText('');
+            setPendingActionType(null);
+        }, 200);
+    };
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
@@ -47,10 +68,8 @@ export default function PendingReqView() {
             // Remover la solicitud procesada de la lista de pendientes local
             setRequests(prev => prev.filter(r => r.id !== request.id));
 
-            setIsModalOpen(false);
-            setIsCommentModalOpen(false);
-            setCommentText('');
-            setPendingActionType(null);
+            closeCommentModal();
+            closeModal();
         } catch (error) {
             console.error("Error al actualizar la solicitud:", error);
             alert("No se pudo actualizar la solicitud.");
@@ -64,6 +83,9 @@ export default function PendingReqView() {
 
     const filteredRequests = requests.filter(req =>
         (req.nombre_estudiante || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (req.codigo_estudiante || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (req.carrera || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (req.motivo || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (req.folio || '').toLowerCase().includes(searchTerm.toLowerCase())
     );
 
@@ -148,20 +170,24 @@ export default function PendingReqView() {
                                             <tr key={req.id} className='hover:bg-gray-50/80 transition-colors group cursor-pointer'>
                                                 <td className='py-4 px-6'>
                                                     <div className='flex items-center gap-4'>
-                                                        <div className='w-10 h-10 rounded-full bg-gradient-to-br from-[var(--rose-600)] to-[var(--rose-800)] flex items-center justify-center text-white font-bold shadow-sm'>
-                                                            {(req.nombre_estudiante || '?').charAt(0)}
-                                                        </div>
+                                                        {req.foto_perfil ? (
+                                                            <img src={req.foto_perfil} alt="Avatar" className='w-10 h-10 rounded-full object-cover shadow-sm border border-gray-100' />
+                                                        ) : (
+                                                            <div className='w-10 h-10 rounded-full bg-gradient-to-br from-[var(--rose-400)] to-[var(--rose-700)] flex items-center justify-center text-white font-bold shadow-sm'>
+                                                                {(req.nombre_estudiante || '?').charAt(0)}
+                                                            </div>
+                                                        )}
                                                         <div>
                                                             <p className='text-sm font-bold text-gray-900 group-hover:text-[var(--rose-700)] transition-colors'>
                                                                 {req.nombre_estudiante}
                                                             </p>
-                                                            <p className='text-xs text-gray-500 font-medium mt-0.5'>N/A</p>
+                                                            <p className='text-xs text-gray-500 font-medium mt-0.5'>{req.carrera || 'N/A'}</p>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <span className='inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-100 text-gray-700'>
-                                                        N/A
+                                                        {req.codigo_estudiante || 'N/A'}
                                                     </span>
                                                 </td>
                                                 <td className='py-4 px-6'>
@@ -171,7 +197,7 @@ export default function PendingReqView() {
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <p className='text-sm font-medium text-gray-600'>
-                                                        {new Date(req.fecha_inicio).toLocaleDateString()}
+                                                        {formatDate(req.fecha_inicio)}
                                                     </p>
                                                 </td>
                                                 <td className='py-4 px-6 text-right'>
@@ -222,9 +248,9 @@ export default function PendingReqView() {
 
             {/* Modal de Detalles de la Solicitud */}
             {isModalOpen && selectedRequest && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
+                <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm ${isModalClosing ? 'animate-overlay-out' : 'animate-overlay'}`}>
                     {/* Modal Container */}
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col transform transition-all duration-300 scale-100 opacity-100">
+                    <div className={`bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col ${isModalClosing ? 'animate-modal-out' : 'animate-modal-pop'}`}>
                         {/* Header del Modal */}
                         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white">
                             <div>
@@ -236,8 +262,8 @@ export default function PendingReqView() {
                                 </p>
                             </div>
                             <button
-                                onClick={() => setIsModalOpen(false)}
-                                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                                onClick={closeModal}
+                                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200 hover:rotate-90"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -253,22 +279,22 @@ export default function PendingReqView() {
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Hash className="w-3.5 h-3.5" />Código</p>
-                                    <p className="text-base font-bold text-gray-900">N/A</p>
+                                    <p className="text-base font-bold text-gray-900">{selectedRequest.codigo_estudiante || 'N/A'}</p>
                                 </div>
 
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
-                                    <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_inicio).toLocaleDateString()}</p>
+                                    <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_inicio)}</p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
-                                    <p className="text-base font-medium text-gray-900">{new Date(selectedRequest.fecha_fin).toLocaleDateString()}</p>
+                                    <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_fin)}</p>
                                 </div>
 
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Motivo / Causa</p>
-                                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-orange-100 text-orange-800">
-                                        {selectedRequest.motivo}
+                                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-orange-100 text-orange-800 capitalize">
+                                        {selectedRequest.motivo.replace('_', ' ')}
                                     </span>
                                 </div>
 
@@ -312,21 +338,21 @@ export default function PendingReqView() {
                         <div className="px-6 py-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
                             <button
                                 onClick={() => openCommentModal('En Espera')}
-                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300 font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2"
+                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300 font-semibold text-sm shadow-sm hover:shadow transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center gap-1.5 sm:gap-2"
                             >
                                 <Clock className="w-4 h-4" />
                                 <span className="hidden sm:inline">En Espera</span>
                             </button>
                             <button
                                 onClick={() => openCommentModal('Rechazado')}
-                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 sm:gap-2"
+                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-white border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 font-semibold text-sm shadow-sm hover:shadow transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center gap-1.5 sm:gap-2"
                             >
                                 <XCircle className="w-4 h-4" />
                                 Rechazar
                             </button>
                             <button
                                 onClick={() => openCommentModal('Aprobado')}
-                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-1.5 sm:gap-2"
+                                className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center gap-1.5 sm:gap-2"
                             >
                                 <CheckCircle className="w-4 h-4" />
                                 Aprobar
@@ -338,8 +364,8 @@ export default function PendingReqView() {
 
             {/* Modal Secundario de Comentarios */}
             {isCommentModalOpen && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm transition-all duration-300">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col transform transition-all duration-300 scale-100 opacity-100">
+                <div className={`fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm ${isCommentClosing ? 'animate-overlay-out' : 'animate-overlay'}`}>
+                    <div className={`bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col ${isCommentClosing ? 'animate-modal-out' : 'animate-modal-pop'}`}>
                         {/* Header */}
                         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white">
                             <h3 className={`text-lg font-bold tracking-tight flex items-center gap-2 ${pendingActionType === 'Aprobado' ? 'text-emerald-700' : pendingActionType === 'Rechazado' ? 'text-red-700' : 'text-amber-700'}`}>
@@ -349,8 +375,8 @@ export default function PendingReqView() {
                                 {pendingActionType === 'Aprobado' ? 'Confirmar Aprobación' : pendingActionType === 'Rechazado' ? 'Confirmar Rechazo' : 'Poner en Espera'}
                             </h3>
                             <button
-                                onClick={() => setIsCommentModalOpen(false)}
-                                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                                onClick={closeCommentModal}
+                                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-all duration-200 hover:rotate-90"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -373,14 +399,14 @@ export default function PendingReqView() {
                         {/* Footer */}
                         <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
                             <button
-                                onClick={() => setIsCommentModalOpen(false)}
-                                className="px-5 py-2.5 rounded-xl text-gray-500 font-semibold text-sm hover:bg-gray-200 hover:text-gray-800 transition-colors"
+                                onClick={closeCommentModal}
+                                className="px-5 py-2.5 rounded-xl text-gray-500 font-semibold text-sm hover:bg-gray-200 hover:text-gray-800 transition-all duration-200 active:scale-95"
                             >
                                 Cancelar
                             </button>
                             <button
                                 onClick={() => handleAction(selectedRequest, pendingActionType)}
-                                className={`px-5 py-2.5 rounded-xl text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2 ${pendingActionType === 'Aprobado' ? 'bg-emerald-600 hover:bg-emerald-700' : pendingActionType === 'Rechazado' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-500 hover:bg-amber-600'}`}
+                                className={`px-5 py-2.5 rounded-xl text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 ${pendingActionType === 'Aprobado' ? 'bg-emerald-600 hover:bg-emerald-700' : pendingActionType === 'Rechazado' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-500 hover:bg-amber-600'}`}
                             >
                                 Confirmar y Proceder
                             </button>

@@ -76,14 +76,17 @@ export const NotificationsProvider = ({ children }) => {
                         ? s.historial_estados[s.historial_estados.length - 1]
                         : null;
                     const dateStr = lastState ? lastState.fecha : s.fecha_inicio;
+                    const cleanMotivo = (s.motivo || '').replace('_', ' ');
                     return {
                         id: `sol_${s.id}`,
                         title: 'Respuesta de Coordinación',
-                        body: `Tu solicitud por "${s.motivo}" fue marcada como: ${s.estado.toUpperCase()}.${lastState?.comentario ? ` Comentario: ${lastState.comentario}` : ''}`,
+                        body: `Tu solicitud por "${cleanMotivo}" fue marcada como: ${s.estado.toUpperCase()}.${lastState?.comentario ? ` Comentario: ${lastState.comentario}` : ''}`,
                         time: getTimeAgo(dateStr),
                         dateForSort: new Date(dateStr),
                         type: s.estado === 'aprobado' ? 'success' : s.estado === 'rechazado' ? 'error' : 'info',
                         read: readIds.has(`sol_${s.id}`),
+                        solicitudId: s.id,
+                        targetUrl: '/my-requests',
                     };
                 });
 
@@ -91,29 +94,39 @@ export const NotificationsProvider = ({ children }) => {
                 // Coordinador: ve las solicitudes pendientes de sus alumnos
                 const response = await api.get('/solicitudes/');
                 const pendientes = response.data.filter(s => s.estado === 'pendiente');
-                notifs = pendientes.map(s => ({
-                    id: `sol_${s.id}`,
-                    title: 'Nueva solicitud recibida',
-                    body: `${s.nombre_estudiante} envió un justificante para validación (Folio: ${s.folio}).`,
-                    time: getTimeAgo(s.fecha_inicio),
-                    dateForSort: new Date(s.fecha_inicio),
-                    type: 'pending',
-                    read: readIds.has(`sol_${s.id}`),
-                }));
+                notifs = pendientes.map(s => {
+                    const cleanMotivo = (s.motivo || '').replace('_', ' ');
+                    return {
+                        id: `sol_${s.id}`,
+                        title: 'Nueva solicitud recibida',
+                        body: `${s.nombre_estudiante} envió un justificante por "${cleanMotivo}" (Folio: ${s.folio}).`,
+                        time: getTimeAgo(s.fecha_inicio),
+                        dateForSort: new Date(s.fecha_inicio),
+                        type: 'pending',
+                        read: readIds.has(`sol_${s.id}`),
+                        solicitudId: s.id,
+                        targetUrl: '/pending-requests',
+                    };
+                });
 
             } else if (rol === 'admin') {
                 // Admin: ve TODAS las solicitudes pendientes del sistema
                 const response = await api.get('/solicitudes/');
                 const pendientes = response.data.filter(s => s.estado === 'pendiente');
-                notifs = pendientes.map(s => ({
-                    id: `sol_${s.id}`,
-                    title: 'Solicitud pendiente de revisión',
-                    body: `${s.nombre_estudiante} envió un justificante (Folio: ${s.folio}). Pendiente de atención por coordinación.`,
-                    time: getTimeAgo(s.fecha_inicio),
-                    dateForSort: new Date(s.fecha_inicio),
-                    type: 'pending',
-                    read: readIds.has(`sol_${s.id}`),
-                }));
+                notifs = pendientes.map(s => {
+                    const cleanMotivo = (s.motivo || '').replace('_', ' ');
+                    return {
+                        id: `sol_${s.id}`,
+                        title: 'Solicitud pendiente de revisión',
+                        body: `${s.nombre_estudiante} envió un justificante por "${cleanMotivo}" (Folio: ${s.folio}). Pendiente de atención.`,
+                        time: getTimeAgo(s.fecha_inicio),
+                        dateForSort: new Date(s.fecha_inicio),
+                        type: 'pending',
+                        read: readIds.has(`sol_${s.id}`),
+                        solicitudId: s.id,
+                        targetUrl: '/pending-requests',
+                    };
+                });
             }
 
             notifs.sort((a, b) => b.dateForSort - a.dateForSort);

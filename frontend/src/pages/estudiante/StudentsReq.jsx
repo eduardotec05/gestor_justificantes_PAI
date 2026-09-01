@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
 import api from '../../api/axios';
+import { formatDate } from '../../utils/dateFormatter';
 import { Search, Filter, Eye, Clock, FileText, Calendar, X, Download, Tag, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 
 export default function StudentsReq() {
@@ -12,6 +13,16 @@ export default function StudentsReq() {
 
     const [requests, setRequests] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isModalClosing, setIsModalClosing] = useState(false);
+
+    const closeModal = () => {
+        setIsModalClosing(true);
+        setTimeout(() => {
+            setIsModalOpen(false);
+            setSelectedRequest(null);
+            setIsModalClosing(false);
+        }, 200);
+    };
 
     useEffect(() => {
         const fetchRequests = async () => {
@@ -161,7 +172,7 @@ export default function StudentsReq() {
                                                 </td>
                                                 <td className='py-4 px-6'>
                                                     <p className='text-sm font-medium text-gray-600'>
-                                                        {new Date(req.fecha_inicio).toLocaleDateString()}
+                                                        {formatDate(req.fecha_inicio)}
                                                     </p>
                                                 </td>
                                                 <td className='py-4 px-6'>
@@ -227,9 +238,9 @@ export default function StudentsReq() {
 
             {/* Modal de Detalles de la Solicitud */}
             {isModalOpen && selectedRequest && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
+                <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm ${isModalClosing ? 'animate-overlay-out' : 'animate-overlay'}`}>
                     {/* Modal Container */}
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col transform transition-all duration-300 scale-100 opacity-100">
+                    <div className={`bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col ${isModalClosing ? 'animate-modal-out' : 'animate-modal-pop'}`}>
                         {/* Header del Modal */}
                         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white">
                             <div>
@@ -244,8 +255,8 @@ export default function StudentsReq() {
                                 </p>
                             </div>
                             <button
-                                onClick={() => setIsModalOpen(false)}
-                                className="p-2 rounded-full text-gray-400 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-colors"
+                                onClick={closeModal}
+                                className="p-2 rounded-full text-gray-400 hover:text-[var(--rose-700)] hover:bg-rose-50 transition-all duration-200 hover:rotate-90"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -258,7 +269,7 @@ export default function StudentsReq() {
                                 <div className="col-span-2 sm:col-span-1">
                                     <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio - Fin</p>
                                     <p className="text-base font-bold text-gray-900">
-                                        {new Date(selectedRequest.fecha_inicio).toLocaleDateString()} al {new Date(selectedRequest.fecha_fin).toLocaleDateString()}
+                                        {formatDate(selectedRequest.fecha_inicio)} al {formatDate(selectedRequest.fecha_fin)}
                                     </p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
@@ -287,16 +298,19 @@ export default function StudentsReq() {
                                                 <p className="text-sm font-bold text-gray-900 line-clamp-1 group-hover:text-[var(--rose-700)] transition-colors">
                                                     {selectedRequest.evidencias[0].nombre_original}
                                                 </p>
-                                                <p className="text-xs text-gray-500 font-medium mt-0.5">Subido el {new Date(selectedRequest.evidencias[0].fecha_subida).toLocaleDateString()}</p>
+                                                <p className="text-xs text-gray-500 font-medium mt-0.5">Subido el {formatDate(selectedRequest.evidencias[0].fecha_subida)}</p>
                                             </div>
                                         </div>
-                                        <button
-                                            className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transiton-all flex items-center gap-2 shadow-sm font-semibold text-sm"
+                                        <a
+                                            href={`http://127.0.0.1:8000${selectedRequest.evidencias[0].ruta_imagen}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transition-all flex items-center gap-2 shadow-sm font-semibold text-sm"
                                             title="Descargar o ver archivo"
                                         >
                                             <Download className="w-4 h-4" />
                                             <span className="hidden sm:inline">Ver / Descargar</span>
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             ) : (
@@ -329,19 +343,21 @@ export default function StudentsReq() {
                         {/* Footer del Modal */}
                         <div className="px-6 py-5 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 rounded-b-2xl">
                             <button
-                                onClick={() => setIsModalOpen(false)}
-                                className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 font-semibold text-sm shadow-sm transition-all"
+                                onClick={closeModal}
+                                className="px-5 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 font-semibold text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95"
                             >
                                 Cerrar Detalles
                             </button>
-                            {selectedRequest.estado === 'aprobado' && (
-                                <button
-                                    onClick={() => { }}
-                                    className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md transition-all flex items-center gap-2"
+                            {selectedRequest.estado === 'aprobado' && selectedRequest.archivo_generado && (
+                                <a
+                                    href={`http://127.0.0.1:8000${selectedRequest.archivo_generado.ruta_archivo}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-2"
                                 >
                                     <Download className="w-4 h-4" />
                                     Descargar Constancia Oficial
-                                </button>
+                                </a>
                             )}
                         </div>
                     </div>

@@ -36,6 +36,8 @@ class SolicitudInDB(BaseModel):
     folio: str
     estudiante_id: PyObjectId
     nombre_estudiante: str
+    codigo_estudiante: Optional[str] = None
+    carrera: Optional[str] = None
     motivo: str
     descripcion: Optional[str] = None
     fecha_inicio: datetime
@@ -44,5 +46,6 @@ class SolicitudInDB(BaseModel):
     evidencias: List[Evidencia] = Field(default_factory=list)
     historial_estados: List[HistorialEstado] = Field(default_factory=list)
     archivo_generado: Optional[ArchivoGenerado] = None
+    foto_perfil: Optional[str] = None
 
     model_config = {"populate_by_name": True, "arbitrary_types_allowed": True}
