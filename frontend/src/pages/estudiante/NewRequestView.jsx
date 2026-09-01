@@ -226,7 +226,6 @@ export default function NewRequestView() {
                                                 name="fecha_inicio"
                                                 value={formData.fecha_inicio}
                                                 onChange={handleInputChange}
-                                                max={today}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
@@ -242,7 +241,6 @@ export default function NewRequestView() {
                                                 value={formData.fecha_fin}
                                                 onChange={handleInputChange}
                                                 min={formData.fecha_inicio || undefined}
-                                                max={today}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />

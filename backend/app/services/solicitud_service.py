@@ -71,6 +71,20 @@ async def get_solicitudes_by_estudiante(
         "estudiante_id": {"$in": [ObjectId(user_id), str(user_id)]}
     }).sort("fecha_inicio", -1)
     solicitudes = await cursor.to_list(length=100)
+    
+    # Enrich with foto_perfil, carrera, codigo_estudiante
+    estudiante_ids = list(set([sol["estudiante_id"] for sol in solicitudes]))
+    if estudiante_ids:
+        usuarios = await db.usuarios.find({"_id": {"$in": estudiante_ids}}, {"_id": 1, "foto_perfil": 1, "carrera": 1, "codigo_estudiante": 1}).to_list(length=None)
+        user_map = {u["_id"]: u for u in usuarios}
+        for sol in solicitudes:
+            u = user_map.get(sol["estudiante_id"])
+            if u:
+                if u.get("foto_perfil"):
+                    sol["foto_perfil"] = f"http://localhost:8000/uploads/avatars/{u['foto_perfil']}"
+                sol["carrera"] = u.get("carrera")
+                sol["codigo_estudiante"] = u.get("codigo_estudiante")
+
     return [SolicitudInDB(**sol) for sol in solicitudes]
 
 
@@ -89,6 +103,20 @@ async def get_todas_solicitudes(db: AsyncIOMotorDatabase, carrera: Optional[str]
 
     cursor = db.solicitudes.find(query).sort("fecha_inicio", -1)
     solicitudes = await cursor.to_list(length=500)
+    
+    # Enrich with foto_perfil, carrera, codigo_estudiante
+    estudiante_ids = list(set([sol["estudiante_id"] for sol in solicitudes]))
+    if estudiante_ids:
+        usuarios = await db.usuarios.find({"_id": {"$in": estudiante_ids}}, {"_id": 1, "foto_perfil": 1, "carrera": 1, "codigo_estudiante": 1}).to_list(length=None)
+        user_map = {u["_id"]: u for u in usuarios}
+        for sol in solicitudes:
+            u = user_map.get(sol["estudiante_id"])
+            if u:
+                if u.get("foto_perfil"):
+                    sol["foto_perfil"] = f"http://localhost:8000/uploads/avatars/{u['foto_perfil']}"
+                sol["carrera"] = u.get("carrera")
+                sol["codigo_estudiante"] = u.get("codigo_estudiante")
+                
     return [SolicitudInDB(**sol) for sol in solicitudes]
 
 async def update_solicitud_estado(

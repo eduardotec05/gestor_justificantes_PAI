@@ -45,6 +45,8 @@ class SolicitudResponse(BaseModel):
     folio: str
     estudiante_id: str
     nombre_estudiante: str
+    codigo_estudiante: Optional[str] = None
+    carrera: Optional[str] = None
     motivo: str
     descripcion: Optional[str] = None
     fecha_inicio: datetime
@@ -53,5 +55,6 @@ class SolicitudResponse(BaseModel):
     evidencias: List[EvidenciaResponse] = []
     historial_estados: List[HistorialEstadoResponse] = []
     archivo_generado: Optional[ArchivoGeneradoResponse] = None
+    foto_perfil: Optional[str] = None
 
     model_config = {"from_attributes": True}

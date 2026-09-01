@@ -3,6 +3,7 @@ import { PlusCircle, FileText, Calendar, Clock, ChevronRight, Download, CheckCir
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
+import { formatDate } from '../../utils/dateFormatter';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
 
@@ -189,7 +190,7 @@ export default function HomepageStudent() {
                                                     <div className="flex justify-between items-start mb-3">
                                                         <div>
                                                             <span className="text-xs font-mono text-gray-400 mb-1 block">{sol.folio}</span>
-                                                            <h4 className="font-bold text-gray-800 text-lg leading-tight line-clamp-1">{sol.motivo}</h4>
+                                                            <h4 className="font-bold text-gray-800 text-lg leading-tight line-clamp-1 capitalize">{sol.motivo.replace('_', ' ')}</h4>
                                                         </div>
                                                         {getStatusBadge(sol.estado)}
                                                     </div>
@@ -197,7 +198,7 @@ export default function HomepageStudent() {
                                                     <div className="space-y-2 mb-4">
                                                         <div className="flex items-center text-sm text-gray-500">
                                                             <Calendar size={14} className="mr-2 opacity-70" />
-                                                            <span>{new Date(sol.fecha_inicio).toLocaleDateString()} - {new Date(sol.fecha_fin).toLocaleDateString()}</span>
+                                                            <span>{formatDate(sol.fecha_inicio)} - {formatDate(sol.fecha_fin)}</span>
                                                         </div>
                                                     </div>
                                                     
