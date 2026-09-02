@@ -22,9 +22,11 @@ export default function ProfileMenu() {
 
         if (showProfileMenu) {
             document.addEventListener('mousedown', handleClickOutside);
+            document.addEventListener('touchstart', handleClickOutside);
         }
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('touchstart', handleClickOutside);
         };
     }, [showProfileMenu]);
 

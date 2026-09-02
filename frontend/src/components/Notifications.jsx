@@ -37,9 +37,11 @@ export default function Notifications() {
 
         if (open) {
             document.addEventListener('mousedown', handleClickOutside);
+            document.addEventListener('touchstart', handleClickOutside);
         }
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('touchstart', handleClickOutside);
         };
     }, [open]);
 
@@ -83,7 +85,7 @@ export default function Notifications() {
 
             {/* Panel dropdown */}
             {open && (
-                <div className="absolute top-12 right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 origin-top-right animate-fade-in-up">
+                <div className="fixed sm:absolute top-20 sm:top-12 left-3 right-3 sm:left-auto sm:right-0 mt-0 sm:mt-2 w-auto sm:w-96 max-w-lg sm:max-w-none mx-auto sm:mx-0 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 origin-top sm:origin-top-right animate-fade-in-up">
                     {/* Header del panel */}
                     <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/80 flex items-center justify-between">
                         <div className="flex items-center gap-2">
