@@ -1,11 +1,13 @@
-import asyncio
+import asyncio, os
 import re
 from motor.motor_asyncio import AsyncIOMotorClient
 import bcrypt
 from datetime import datetime, timezone
+from app.core.config import settings
 
-client = AsyncIOMotorClient("mongodb://localhost:27017")
-db = client["GestionJustificantes"]
+_kwargs = {"tlsCAFile": "/etc/ssl/cert.pem"} if settings.mongo_uri.startswith("mongodb+srv://") and os.path.exists("/etc/ssl/cert.pem") else {}
+client = AsyncIOMotorClient(settings.mongo_uri, **_kwargs)
+db = client[settings.mongo_db_name]
 
 def hash_password(plain: str) -> str:
     salt = bcrypt.gensalt()
@@ -57,25 +59,46 @@ async def create_coordinators():
         codigo = str(base_codigo + i)
         
         # Verificar si ya existe
-        existente = await col.find_one({"carrera": carrera, "rol": "coordinador"})
+        existente = await col.find_one({
+            "carrera": carrera,
+            "rol": {"$in": ["coordinador", "COORDINADOR"]}
+        })
         if existente:
-            print(f"El coordinador de {carrera} ya existe ({existente['email']}).")
+            print(f"El coordinador de {carrera} ya existe ({existente.get('email') or existente.get('correo_institucional')}).")
             continue
             
         # Si existe por email, eliminar para recrear
-        await col.delete_many({"email": email})
+        await col.delete_many({"$or": [{"email": email}, {"correo_institucional": email}]})
+
+        carrera_doc = await db["carreras"].find_one({"nombre_carrera": carrera})
+        id_carrera = carrera_doc["_id"] if carrera_doc else None
+        clave_carrera = carrera_doc["clave_carrera"] if carrera_doc else carrera
+        depto = carrera_doc["division_departamento"] if carrera_doc else "Departamento Académico"
+        now = datetime.now(timezone.utc)
+        pwd_hash = hash_password(password_plain)
 
         nuevo_usuario = {
+            "correo_institucional": email,
+            "contrasena_hash": pwd_hash,
+            "rol": "COORDINADOR",
+            "activo": True,
+            "fecha_registro": now,
+            "ultimo_login": now,
+            "perfil_coordinador": {
+                "codigo_coordinador": codigo,
+                "nombre_completo": f"Coordinador {carrera}",
+                "clave_carrera": clave_carrera,
+                "departamento": depto,
+                **({"id_carrera_asignada": id_carrera} if id_carrera else {}),
+            },
             "codigo_estudiante": codigo,
             "nombre": "Coordinador",
             "apellidos": carrera,
             "email": email,
-            "password": hash_password(password_plain),
-            "rol": "coordinador",
+            "password": pwd_hash,
             "carrera": carrera,
-            "zona_horaria": "América/Mexico_City",
-            "activo": True,
-            "creado_en": datetime.now(timezone.utc),
+            "zona_horaria": "America/Mexico_City",
+            "creado_en": now,
         }
 
         await col.insert_one(nuevo_usuario)

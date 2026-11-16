@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Lock, User, Mail, GraduationCap, Eye, EyeOff } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Lock, User, Mail, GraduationCap, Eye, EyeOff, ShieldCheck, ArrowLeft, RefreshCw } from 'lucide-react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoCUAltos from '../../assets/logo-cualtos.png';
@@ -7,7 +7,7 @@ import logoSIJAF from '../../assets/logo-sijaf.png';
 
 export default function Register() {
   const navigate = useNavigate();
-  const { registerUser, user } = useAuth();
+  const { registerUser, verifyRegistration, resendVerificationCode, user } = useAuth();
   
   const [formData, setFormData] = useState({
     codigo_estudiante: '',
@@ -19,10 +19,23 @@ export default function Register() {
     confirmPassword: '',
   });
   
+  const [step, setStep] = useState('form'); // 'form' | 'verify'
+  const [verificationCode, setVerificationCode] = useState('');
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [devCode, setDevCode] = useState(null);
+  const [infoMessage, setInfoMessage] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
+
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   // Redirigir automáticamente si ya está logueado
   if (user) {
@@ -69,11 +82,52 @@ export default function Register() {
     const result = await registerUser(payload);
     
     if (result.success) {
-      navigate('/home-student');
+      setPendingEmail(result.email || formData.email);
+      setDevCode(result.devCode || null);
+      setInfoMessage(result.message || 'Hemos enviado un código de verificación a tu correo.');
+      setVerificationCode('');
+      setResendCooldown(60);
+      setStep('verify');
     } else {
       setError(result.message || "Error al registrar el usuario");
     }
     
+    setLoading(false);
+  };
+
+  const handleVerifyCode = async (e) => {
+    e.preventDefault();
+    setError('');
+    setInfoMessage('');
+
+    if (!/^\d{6}$/.test(verificationCode.trim())) {
+      setError('Ingresa el código de verificación de 6 dígitos.');
+      return;
+    }
+
+    setLoading(true);
+    const result = await verifyRegistration(pendingEmail, verificationCode.trim());
+    if (result.success) {
+      navigate('/home-student');
+    } else {
+      setError(result.message || 'Código de verificación inválido.');
+    }
+    setLoading(false);
+  };
+
+  const handleResendCode = async () => {
+    if (resendCooldown > 0 || loading) return;
+    setError('');
+    setInfoMessage('');
+    setLoading(true);
+    const result = await resendVerificationCode(pendingEmail);
+    if (result.success) {
+      setDevCode(result.devCode || null);
+      setInfoMessage(result.message || 'Se ha enviado un nuevo código a tu correo.');
+      setResendCooldown(60);
+    } else {
+      setError(result.message || 'No se pudo reenviar el código.');
+    }
     setLoading(false);
   };
 
@@ -97,7 +151,7 @@ export default function Register() {
               </div>
 
               <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
-                Crear cuenta
+                {step === 'verify' ? 'Verifica tu correo' : 'Crear cuenta'}
               </h1>
               
               {error && (
@@ -105,10 +159,92 @@ export default function Register() {
                   {error}
                 </div>
               )}
+
+              {infoMessage && !error && (
+                <div className="mt-4 p-3 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-semibold border border-emerald-200">
+                  {infoMessage}
+                </div>
+              )}
             </div>
           </div>
 
           <div className="px-8 pb-8 pt-2">
+            {step === 'verify' ? (
+              <form onSubmit={handleVerifyCode} className="space-y-5">
+                <div className="text-center space-y-2">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 flex items-center justify-center border border-rose-100">
+                    <ShieldCheck size={28} style={{ color: 'var(--rose-700)' }} />
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Ingresa el código de 6 dígitos que enviamos a{' '}
+                    <span className="font-bold text-gray-900 break-all">{pendingEmail}</span>.
+                  </p>
+                </div>
+
+                {devCode && (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-center text-xs text-amber-800 font-medium">
+                    Modo desarrollo (sin SMTP): tu código es{' '}
+                    <span className="font-mono font-bold text-sm tracking-widest">{devCode}</span>
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold block text-center" style={{ color: 'var(--rose-900)' }}>
+                    Código de verificación
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={verificationCode}
+                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className="w-full px-4 py-3.5 rounded-xl border-2 outline-none transition-all duration-300 text-center text-2xl font-mono font-bold tracking-[0.5em]"
+                    style={{ backgroundColor: 'rgba(223, 217, 216, 0.4)', borderColor: 'transparent', color: 'var(--rose-900)' }}
+                    placeholder="000000"
+                    onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
+                    onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
+                    autoFocus
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || verificationCode.length !== 6}
+                  className="w-full py-4 rounded-xl font-bold text-white shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  style={{ backgroundColor: 'var(--rose-700)' }}
+                >
+                  {loading ? 'Verificando...' : 'Verificar y crear cuenta'}
+                </button>
+
+                <div className="flex items-center justify-between pt-2 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep('form');
+                      setError('');
+                      setInfoMessage('');
+                      setDevCode(null);
+                    }}
+                    className="flex items-center gap-1 font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                  >
+                    <ArrowLeft size={15} />
+                    Cambiar datos
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleResendCode}
+                    disabled={resendCooldown > 0 || loading}
+                    className="flex items-center gap-1.5 font-bold hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed transition-colors"
+                    style={{ color: 'var(--rose-700)' }}
+                  >
+                    <RefreshCw size={14} />
+                    {resendCooldown > 0 ? `Reenviar en ${resendCooldown}s` : 'Reenviar código'}
+                  </button>
+                </div>
+              </form>
+            ) : (
             <form onSubmit={handleRegister} className="space-y-4">
 
               {/* Código */}
@@ -345,6 +481,7 @@ export default function Register() {
                 </Link>
               </div>
             </form>
+            )}
           </div>
         </div>
       </div>

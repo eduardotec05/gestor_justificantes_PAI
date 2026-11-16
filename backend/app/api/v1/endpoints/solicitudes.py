@@ -173,27 +173,43 @@ async def upload_evidencia(
 
     # Validar que la solicitud exista y le pertenezca al estudiante
     from bson import ObjectId
+    import hashlib
+
     sol_doc = await db.solicitudes.find_one({"_id": ObjectId(solicitud_id)})
     if not sol_doc:
         raise HTTPException(status_code=404, detail="Solicitud no encontrada.")
-        
-    if str(sol_doc["estudiante_id"]) != current_user.id:
+
+    owner_id = sol_doc.get("estudiante_id") or (sol_doc.get("alumno") or {}).get("id_usuario")
+    if str(owner_id) != current_user.id:
         raise HTTPException(status_code=403, detail="Esta solicitud no te pertenece.")
 
     # Guardar archivo físicamente
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    safe_filename = f"{solicitud_id}_{timestamp}_{file.filename.replace(' ', '_')}"
+    orig_name = file.filename or "evidencia.pdf"
+    safe_filename = f"{solicitud_id}_{timestamp}_{orig_name.replace(' ', '_')}"
     filepath = os.path.join("uploads", "evidencias", safe_filename)
-    
-    with open(filepath, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
 
-    # Actualizar la solicitud en la base de datos
+    content_bytes = await file.read()
+    with open(filepath, "wb") as buffer:
+        buffer.write(content_bytes)
+
+    sha256_hash = hashlib.sha256(content_bytes).hexdigest()
+    now = datetime.now(timezone.utc)
+    mime_type = file.content_type if file.content_type in ("application/pdf", "image/png", "image/jpeg") else "application/pdf"
+    ruta_rel = f"/uploads/evidencias/{safe_filename}"
+
+    # Actualizar la solicitud en la base de datos (compatible con $jsonSchema de sijaf y API actual)
     nueva_evidencia = {
-        "ruta_imagen": f"/uploads/evidencias/{safe_filename}",
-        "nombre_original": file.filename,
-        "tipo_archivo": file.content_type,
-        "fecha_subida": datetime.now(timezone.utc)
+        "nombre_archivo_original": orig_name,
+        "tipo_mime": mime_type,
+        "tamano_bytes": len(content_bytes),
+        "ruta_almacenamiento": ruta_rel,
+        "hash_sha256": sha256_hash,
+        "fecha_carga": now,
+        "ruta_imagen": ruta_rel,
+        "nombre_original": orig_name,
+        "tipo_archivo": mime_type,
+        "fecha_subida": now,
     }
     
     result = await db.solicitudes.find_one_and_update(

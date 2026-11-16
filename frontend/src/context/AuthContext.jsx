@@ -49,26 +49,60 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const extractErrorMessage = (error, fallback = "Error de conexión") => {
+    if (error.response?.data?.detail) {
+      if (typeof error.response.data.detail === 'string') {
+        return error.response.data.detail;
+      }
+      if (Array.isArray(error.response.data.detail)) {
+        return error.response.data.detail.map(err => err.msg).join(', ');
+      }
+    }
+    return fallback;
+  };
+
   const registerUser = async (userData) => {
     try {
       const response = await api.post('/auth/register', userData);
+      return {
+        success: true,
+        requiresVerification: response.data.requires_verification ?? true,
+        email: response.data.email,
+        devCode: response.data.dev_code || null,
+        message: response.data.message,
+      };
+    } catch (error) {
+      console.error("Error en registro:", error);
+      return { success: false, message: extractErrorMessage(error) };
+    }
+  };
+
+  const verifyRegistration = async (email, codigo) => {
+    try {
+      const response = await api.post('/auth/verify-registration', { email, codigo });
       const { access_token, refresh_token, usuario } = response.data;
-      
+
       localStorage.setItem('access_token', access_token);
       localStorage.setItem('refresh_token', refresh_token);
       setUser(usuario);
       return { success: true, role: usuario.rol };
     } catch (error) {
-      console.error("Error en registro:", error);
-      let message = "Error de conexión";
-      if (error.response?.data?.detail) {
-        if (typeof error.response.data.detail === 'string') {
-          message = error.response.data.detail;
-        } else if (Array.isArray(error.response.data.detail)) {
-          message = error.response.data.detail.map(err => err.msg).join(', ');
-        }
-      }
-      return { success: false, message };
+      console.error("Error al verificar código:", error);
+      return { success: false, message: extractErrorMessage(error) };
+    }
+  };
+
+  const resendVerificationCode = async (email) => {
+    try {
+      const response = await api.post('/auth/resend-verification', { email });
+      return {
+        success: true,
+        devCode: response.data.dev_code || null,
+        message: response.data.message,
+      };
+    } catch (error) {
+      console.error("Error al reenviar código:", error);
+      return { success: false, message: extractErrorMessage(error) };
     }
   };
 
@@ -84,7 +118,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, registerUser, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, registerUser, verifyRegistration, resendVerificationCode, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

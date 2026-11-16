@@ -223,8 +223,15 @@ export function countBusinessDaysBetween(start, end) {
  * @returns {{ valid: boolean, deadline: Date, businessDaysElapsed: number }}
  */
 export function validateDeadline(fechaFin) {
+    if (!fechaFin || !/^(19|20)\d{2}-\d{2}-\d{2}$/.test(fechaFin)) {
+        return null;
+    }
+
     // El alumno reanuda al día siguiente de fechaFin
     const resumeDate = new Date(fechaFin + 'T00:00:00');
+    if (Number.isNaN(resumeDate.getTime())) {
+        return null;
+    }
     resumeDate.setDate(resumeDate.getDate() + 1);
 
     const deadline = addBusinessDays(resumeDate, 5);

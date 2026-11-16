@@ -6,6 +6,7 @@ import api from '../../api/axios';
 import { formatDate } from '../../utils/dateFormatter';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
+import RequestDetailModal from '../../components/RequestDetailModal';
 
 const getGreeting = () => {
     const hora = new Date().getHours();
@@ -41,6 +42,23 @@ export default function HomepageStudent() {
     const { user } = useAuth();
     const [solicitudes, setSolicitudes] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedRequest, setSelectedRequest] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isModalClosing, setIsModalClosing] = useState(false);
+
+    const openModal = (sol) => {
+        setSelectedRequest(sol);
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalClosing(true);
+        setTimeout(() => {
+            setIsModalOpen(false);
+            setSelectedRequest(null);
+            setIsModalClosing(false);
+        }, 200);
+    };
 
     useEffect(() => {
         const fetchSolicitudes = async () => {
@@ -185,7 +203,11 @@ export default function HomepageStudent() {
                                         
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {solicitudes.map((sol) => (
-                                                <div key={sol.id} className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 group cursor-pointer relative overflow-hidden">
+                                                <div
+                                                    key={sol.id}
+                                                    onClick={() => openModal(sol)}
+                                                    className="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 group cursor-pointer relative overflow-hidden"
+                                                >
                                                     <div className="absolute left-0 top-0 bottom-0 w-1 bg-gray-100 group-hover:bg-[var(--rose-400)] transition-colors"></div>
                                                     <div className="flex justify-between items-start mb-3">
                                                         <div>
@@ -216,9 +238,16 @@ export default function HomepageStudent() {
                                                                 <Download size={14} className="mr-1" /> Descargar PDF
                                                             </a>
                                                         ) : (
-                                                            <div className="flex items-center text-xs font-bold text-[var(--rose-700)] opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0 duration-300">
+                                                            <button
+                                                                type="button"
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    openModal(sol);
+                                                                }}
+                                                                className="flex items-center text-xs font-bold text-[var(--rose-700)] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all transform sm:translate-x-2 sm:group-hover:translate-x-0 duration-300 hover:underline"
+                                                            >
                                                                 Ver detalles <ChevronRight size={14} className="ml-1" />
-                                                            </div>
+                                                            </button>
                                                         )}
                                                     </div>
                                                 </div>
@@ -231,6 +260,13 @@ export default function HomepageStudent() {
                     </div>
                 </div>
             </div>
+
+            <RequestDetailModal
+                isOpen={isModalOpen}
+                isClosing={isModalClosing}
+                request={selectedRequest}
+                onClose={closeModal}
+            />
         </div>
     );
 }

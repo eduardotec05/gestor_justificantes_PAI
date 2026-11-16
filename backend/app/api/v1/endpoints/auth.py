@@ -21,6 +21,9 @@ from app.dependencies import get_current_active_user
 from app.schemas.auth import (
     LoginRequest,
     RegisterRequest,
+    VerifyRegistrationRequest,
+    ResendVerificationRequest,
+    RegisterPendingResponse,
     RefreshTokenRequest,
     ForgotPasswordRequest,
     ResetPasswordRequest,
@@ -33,23 +36,54 @@ from app.services import auth_service
 router = APIRouter(prefix="/auth", tags=["Autenticación"])
 
 
-# ─── Registro ─────────────────────────────────────────────────────────────────
+# ─── Registro y Verificación ──────────────────────────────────────────────────
 
 @router.post(
     "/register",
-    response_model=TokenResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="Registrar nuevo usuario",
+    response_model=RegisterPendingResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Iniciar registro y enviar código de verificación",
 )
 async def register(
     data: RegisterRequest,
     db: AsyncIOMotorDatabase = Depends(get_db),
+) -> RegisterPendingResponse:
+    """
+    Valida disponibilidad del correo y código, y envía un código de
+    verificación de 6 dígitos al correo proporcionado.
+    """
+    return await auth_service.initiate_registration(data, db)
+
+
+@router.post(
+    "/verify-registration",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Verificar código y completar registro",
+)
+async def verify_registration(
+    data: VerifyRegistrationRequest,
+    db: AsyncIOMotorDatabase = Depends(get_db),
 ) -> TokenResponse:
     """
-    Crea una nueva cuenta de usuario (estudiante o coordinador).
-    Devuelve los tokens JWT y los datos públicos del usuario creado.
+    Verifica el código de 6 dígitos enviado al correo, crea la cuenta
+    y devuelve los tokens JWT y el perfil del usuario.
     """
-    return await auth_service.register_user(data, db)
+    return await auth_service.verify_registration(data, db)
+
+
+@router.post(
+    "/resend-verification",
+    response_model=RegisterPendingResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Reenviar código de verificación",
+)
+async def resend_verification(
+    data: ResendVerificationRequest,
+    db: AsyncIOMotorDatabase = Depends(get_db),
+) -> RegisterPendingResponse:
+    """Reenvía un nuevo código de 6 dígitos al correo pendiente de registro."""
+    return await auth_service.resend_verification_code(data.email, db)
 
 
 # ─── Login JSON ───────────────────────────────────────────────────────────────
