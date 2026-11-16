@@ -29,6 +29,7 @@ export default function NewRequestView() {
 
     // Fecha de hoy en formato YYYY-MM-DD (sv-SE produce YYYY-MM-DD de forma nativa)
     const today = new Date().toLocaleDateString('sv-SE');
+    const isCompleteDate = (value) => /^(19|20)\d{2}-\d{2}-\d{2}$/.test(value);
 
     // ── Efectos ────────────────────────────────────────────────────────
     // Crear/revocar URL de objeto cuando cambia el documento
@@ -44,7 +45,7 @@ export default function NewRequestView() {
 
     // Validar plazo de 5 días hábiles cada vez que cambia la fecha de fin
     useEffect(() => {
-        if (formData.fecha_fin) {
+        if (isCompleteDate(formData.fecha_fin)) {
             setDeadlineError(validateDeadline(formData.fecha_fin));
         } else {
             setDeadlineError(null);
@@ -54,17 +55,32 @@ export default function NewRequestView() {
     // ── Manejadores ────────────────────────────────────────────────────
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        // Bloquear domingos
-        if ((name === 'fecha_inicio' || name === 'fecha_fin') && value) {
-            if (new Date(value + 'T00:00:00').getDay() === 0) {
-                setSundayError(name);
-                setFormData(prev => ({ ...prev, [name]: '' }));
-                e.target.value = '';
-                return;
+        // Bloquear domingos solo cuando la fecha tiene un año completo válido (1900-2099)
+        // para no interrumpir al usuario mientras teclea el año manualmente.
+        if (name === 'fecha_inicio' || name === 'fecha_fin') {
+            if (value && isCompleteDate(value)) {
+                if (new Date(value + 'T00:00:00').getDay() === 0) {
+                    setSundayError(name);
+                    setFormData(prev => ({ ...prev, [name]: '' }));
+                    return;
+                }
             }
+            setSundayError(null);
         }
-        setSundayError(null);
         setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleDateBlur = (e) => {
+        const { name, value } = e.target;
+        if (!value) return;
+        if (!isCompleteDate(value)) {
+            setFormData(prev => ({ ...prev, [name]: '' }));
+            return;
+        }
+        if (new Date(value + 'T00:00:00').getDay() === 0) {
+            setSundayError(name);
+            setFormData(prev => ({ ...prev, [name]: '' }));
+        }
     };
 
     const handleFileChange = (e) => {
@@ -108,6 +124,16 @@ export default function NewRequestView() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!isCompleteDate(formData.fecha_inicio) || !isCompleteDate(formData.fecha_fin)) {
+            alert('Por favor ingresa fechas válidas con año completo (ej. 2026).');
+            return;
+        }
+
+        if (formData.fecha_fin < formData.fecha_inicio) {
+            alert('La fecha de fin no puede ser anterior a la fecha de inicio.');
+            return;
+        }
         
         if (!formData.documento) {
             alert('Debes adjuntar un documento PDF como evidencia para enviar la solicitud.');
@@ -155,17 +181,17 @@ export default function NewRequestView() {
 
 
     return (
-        <div className="flex h-screen font-sans transition-colors duration-500 overflow-hidden" style={{ backgroundColor: 'var(--bg-main)' }}>
+        <div className="flex h-screen bg-[#F8FAFC] font-sans transition-colors duration-500 overflow-hidden">
             <SidebarStudent />
-            <div className="flex-1 flex flex-col relative z-10 w-full">
+            <div className="flex-1 flex flex-col relative z-10 w-full overflow-hidden">
                 <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none" style={{ backgroundColor: 'var(--rose-600)' }}></div>
                 <div className="absolute bottom-[10%] right-[-10%] w-[600px] h-[600px] rounded-full blur-[120px] opacity-10 pointer-events-none mix-blend-multiply" style={{ backgroundColor: 'var(--rose-900)' }}></div>
 
                 <HeaderStudent />
 
-                <div className="flex-1 overflow-auto p-4 sm:p-8 z-10 space-y-6 relative custom-scrollbar pb-24 md:pb-8">
-                    <div className="w-full max-w-4xl mx-auto">
-                        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
+                <div className="flex-1 overflow-y-auto w-full p-4 sm:p-8 lg:p-10 z-10 relative custom-scrollbar pb-24 md:pb-8">
+                    <div className="max-w-7xl mx-auto space-y-8">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
                             <div>
                                 <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
                                     Nueva Solicitud
@@ -177,6 +203,7 @@ export default function NewRequestView() {
                             </div>
                         </div>
 
+                        <div className="w-full max-w-4xl mx-auto">
                         <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] shadow-xl shadow-rose-900/5 border border-white/60 p-8 md:p-12 relative overflow-hidden animate-fade-in-up delay-100">
                             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[var(--rose-500)] to-[var(--rose-800)]"></div>
 
@@ -226,6 +253,7 @@ export default function NewRequestView() {
                                                 name="fecha_inicio"
                                                 value={formData.fecha_inicio}
                                                 onChange={handleInputChange}
+                                                onBlur={handleDateBlur}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
@@ -240,7 +268,8 @@ export default function NewRequestView() {
                                                 name="fecha_fin"
                                                 value={formData.fecha_fin}
                                                 onChange={handleInputChange}
-                                                min={formData.fecha_inicio || undefined}
+                                                onBlur={handleDateBlur}
+                                                min={isCompleteDate(formData.fecha_inicio) ? formData.fecha_inicio : undefined}
                                                 required
                                                 className="w-full bg-gray-50/50 border border-gray-200 text-gray-800 text-base rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-[var(--rose-200)] focus:border-[var(--rose-500)] transition-all duration-300 font-medium"
                                             />
@@ -403,6 +432,7 @@ export default function NewRequestView() {
                                     </button>
                                 </div>
                             </form>
+                        </div>
                         </div>
                     </div>
                 </div>

@@ -14,8 +14,10 @@ import secrets
 from bson import ObjectId
 from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo.errors import DuplicateKeyError
 import bcrypt
 
+from app.core.config import settings
 from app.core.security import (
     create_access_token,
     create_refresh_token,
@@ -26,9 +28,12 @@ from app.models.usuario import UsuarioInDB
 from app.schemas.auth import (
     LoginRequest,
     RegisterRequest,
+    VerifyRegistrationRequest,
+    RegisterPendingResponse,
     UsuarioPublico,
     TokenResponse,
 )
+from app.services.email_service import send_verification_email
 
 # ─── Contexto de hashing ──────────────────────────────────────────────────────
 
@@ -43,28 +48,78 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 # ─── Helpers internos ─────────────────────────────────────────────────────────
 
+def _to_db_rol(rol: str) -> str:
+    """Convierte el rol de entrada al enum requerido por el validador $jsonSchema de SIJAF."""
+    r = (rol or "estudiante").strip().upper()
+    if r in ("ESTUDIANTE", "ALUMNO"):
+        return "ALUMNO"
+    if r == "COORDINADOR":
+        return "COORDINADOR"
+    if r == "ADMIN":
+        return "ADMIN"
+    return "ALUMNO"
+
+
+def _to_api_rol(rol: str) -> str:
+    """Convierte el rol almacenado en MongoDB al formato esperado por el API y Frontend."""
+    r = (rol or "estudiante").strip().upper()
+    if r in ("ALUMNO", "ESTUDIANTE"):
+        return "estudiante"
+    if r == "COORDINADOR":
+        return "coordinador"
+    if r == "ADMIN":
+        return "admin"
+    return "estudiante"
+
+
 def _usuario_to_public(doc: dict) -> UsuarioPublico:
-    """Convierte un documento MongoDB a UsuarioPublico."""
-    # Construir la URL completa del avatar si existe
+    """Convierte un documento MongoDB (formato SIJAF o legacy) a UsuarioPublico."""
     foto = doc.get("foto_perfil")
     foto_url = f"http://localhost:8000/uploads/avatars/{foto}" if foto else None
+
+    perfil_al = doc.get("perfil_alumno") if isinstance(doc.get("perfil_alumno"), dict) else {}
+    perfil_co = doc.get("perfil_coordinador") if isinstance(doc.get("perfil_coordinador"), dict) else {}
+
+    codigo = (
+        doc.get("codigo_estudiante")
+        or perfil_al.get("codigo_estudiante")
+        or perfil_co.get("codigo_coordinador")
+        or "S/C"
+    )
+    nombre = (
+        doc.get("nombre")
+        or perfil_al.get("nombre_completo")
+        or perfil_co.get("nombre_completo")
+        or "Usuario"
+    )
+    apellidos = doc.get("apellidos")
+    email = doc.get("email") or doc.get("correo_institucional")
+    rol = _to_api_rol(doc.get("rol", "estudiante"))
+    carrera = (
+        doc.get("carrera")
+        or perfil_al.get("nombre_carrera")
+        or perfil_al.get("clave_carrera")
+        or perfil_co.get("clave_carrera")
+    )
+    creado_en = doc.get("creado_en") or doc.get("fecha_registro")
+
     return UsuarioPublico(
         id=str(doc["_id"]),
-        codigo_estudiante=doc["codigo_estudiante"],
-        nombre=doc["nombre"],
-        apellidos=doc.get("apellidos"),
-        email=doc["email"],
-        rol=doc["rol"],
-        carrera=doc.get("carrera"),
+        codigo_estudiante=codigo,
+        nombre=nombre,
+        apellidos=apellidos,
+        email=email,
+        rol=rol,
+        carrera=carrera,
         zona_horaria=doc.get("zona_horaria"),
         activo=doc.get("activo", True),
-        creado_en=doc.get("creado_en"),
+        creado_en=creado_en,
         foto_perfil=foto_url,
     )
 
 
 def _build_tokens(user_id: str, rol: str) -> dict:
-    payload = {"sub": user_id, "rol": rol}
+    payload = {"sub": user_id, "rol": _to_api_rol(rol)}
     return {
         "access_token": create_access_token(payload),
         "refresh_token": create_refresh_token(payload),
@@ -72,47 +127,279 @@ def _build_tokens(user_id: str, rol: str) -> dict:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# REGISTRO
+# REGISTRO Y VERIFICACIÓN POR CORREO
 # ──────────────────────────────────────────────────────────────────────────────
 
-async def register_user(data: RegisterRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
+async def _validate_unique_registration(
+    email: str,
+    codigo_estudiante: str,
+    db: AsyncIOMotorDatabase,
+) -> None:
     col = db["usuarios"]
 
-    # 1. Verificar email único
-    if await col.find_one({"email": data.email}):
+    if await col.find_one({
+        "$or": [
+            {"email": email},
+            {"correo_institucional": email},
+        ]
+    }):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Ya existe una cuenta con este correo electrónico.",
         )
 
-    # 2. Verificar código de estudiante único
-    if await col.find_one({"codigo_estudiante": data.codigo_estudiante}):
+    if await col.find_one({
+        "$or": [
+            {"codigo_estudiante": codigo_estudiante},
+            {"perfil_alumno.codigo_estudiante": codigo_estudiante},
+            {"perfil_coordinador.codigo_coordinador": codigo_estudiante},
+        ]
+    }):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="El código de estudiante ya está registrado.",
         )
 
-    # 3. Construir documento
+
+async def _create_user_and_tokens(
+    *,
+    codigo_estudiante: str,
+    nombre: str,
+    apellidos: str | None,
+    email: str,
+    hashed_pwd: str,
+    rol: str,
+    carrera: str | None,
+    zona_horaria: str | None,
+    db: AsyncIOMotorDatabase,
+) -> TokenResponse:
+    col = db["usuarios"]
+    now = datetime.now(timezone.utc)
+    db_rol = _to_db_rol(rol)
+    api_rol = _to_api_rol(rol)
+    nombre_completo = f"{nombre} {apellidos}".strip() if apellidos else nombre
+
+    carrera_doc = None
+    if carrera:
+        carrera_doc = await db["carreras"].find_one({
+            "$or": [
+                {"nombre_carrera": carrera},
+                {"clave_carrera": carrera},
+            ]
+        })
+    clave_carrera = carrera_doc["clave_carrera"] if carrera_doc else (carrera or "S/C")
+    nombre_carrera = carrera_doc["nombre_carrera"] if carrera_doc else (carrera or "Sin especificar")
+
     nuevo_usuario = {
-        "codigo_estudiante": data.codigo_estudiante,
-        "nombre": data.nombre,
-        "apellidos": data.apellidos,
-        "email": data.email,
-        "password": hash_password(data.password),
-        "rol": data.rol,
-        "carrera": data.carrera,
-        "zona_horaria": data.zona_horaria,
+        "correo_institucional": email,
+        "contrasena_hash": hashed_pwd,
+        "rol": db_rol,
         "activo": True,
-        "creado_en": datetime.now(timezone.utc),
+        "fecha_registro": now,
+        "ultimo_login": now,
+        "codigo_estudiante": codigo_estudiante,
+        "nombre": nombre,
+        "apellidos": apellidos,
+        "email": email,
+        "password": hashed_pwd,
+        "carrera": nombre_carrera if carrera else None,
+        "zona_horaria": zona_horaria,
+        "creado_en": now,
     }
 
-    result = await col.insert_one(nuevo_usuario)
-    nuevo_usuario["_id"] = result.inserted_id
+    if db_rol == "ALUMNO":
+        perfil_alumno = {
+            "codigo_estudiante": codigo_estudiante,
+            "nombre_completo": nombre_completo,
+            "clave_carrera": clave_carrera,
+            "nombre_carrera": nombre_carrera,
+            "ciclo_ingreso": f"{now.year}{'A' if now.month <= 6 else 'B'}",
+            "total_dias_justificados_acumulados": 0,
+        }
+        if carrera_doc and carrera_doc.get("_id"):
+            perfil_alumno["id_carrera"] = carrera_doc["_id"]
+        nuevo_usuario["perfil_alumno"] = perfil_alumno
+    elif db_rol == "COORDINADOR":
+        perfil_coordinador = {
+            "codigo_coordinador": codigo_estudiante,
+            "nombre_completo": nombre_completo,
+            "clave_carrera": clave_carrera,
+            "departamento": (
+                carrera_doc["division_departamento"]
+                if carrera_doc and carrera_doc.get("division_departamento")
+                else "Departamento Académico"
+            ),
+        }
+        if carrera_doc and carrera_doc.get("_id"):
+            perfil_coordinador["id_carrera_asignada"] = carrera_doc["_id"]
+        nuevo_usuario["perfil_coordinador"] = perfil_coordinador
 
-    tokens = _build_tokens(str(result.inserted_id), data.rol)
+    try:
+        result = await col.insert_one(nuevo_usuario)
+    except DuplicateKeyError:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="El correo electrónico o el código de estudiante ya está registrado.",
+        )
+
+    nuevo_usuario["_id"] = result.inserted_id
+    tokens = _build_tokens(str(result.inserted_id), api_rol)
     return TokenResponse(
         **tokens,
         usuario=_usuario_to_public(nuevo_usuario),
+    )
+
+
+async def initiate_registration(data: RegisterRequest, db: AsyncIOMotorDatabase) -> RegisterPendingResponse:
+    await _validate_unique_registration(data.email, data.codigo_estudiante, db)
+
+    code = f"{secrets.randbelow(1000000):06d}"
+    now = datetime.now(timezone.utc)
+    expiracion = now + timedelta(minutes=15)
+
+    await db["verificaciones_registro"].update_one(
+        {"email": data.email},
+        {
+            "$set": {
+                "email": data.email,
+                "codigo": code,
+                "expiracion": expiracion,
+                "intentos": 0,
+                "creado_en": now,
+                "datos_registro": {
+                    "codigo_estudiante": data.codigo_estudiante,
+                    "nombre": data.nombre,
+                    "apellidos": data.apellidos,
+                    "email": data.email,
+                    "hashed_pwd": hash_password(data.password),
+                    "rol": data.rol,
+                    "carrera": data.carrera,
+                    "zona_horaria": data.zona_horaria,
+                },
+            }
+        },
+        upsert=True,
+    )
+
+    try:
+        sent = await send_verification_email(data.email, data.nombre, code)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No se pudo enviar el correo de verificación. Verifica la configuración SMTP.",
+        )
+
+    return RegisterPendingResponse(
+        message="Hemos enviado un código de verificación de 6 dígitos a tu correo electrónico.",
+        email=data.email,
+        requires_verification=True,
+        dev_code=code if (not sent and settings.app_env == "development") else None,
+    )
+
+
+async def verify_registration(data: VerifyRegistrationRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
+    col_verif = db["verificaciones_registro"]
+    record = await col_verif.find_one({"email": data.email})
+
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No hay un registro pendiente para este correo o el código ha expirado.",
+        )
+
+    now = datetime.now(timezone.utc)
+    expiracion = record["expiracion"]
+    if expiracion.tzinfo is None:
+        expiracion = expiracion.replace(tzinfo=timezone.utc)
+
+    if expiracion < now:
+        await col_verif.delete_one({"_id": record["_id"]})
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El código de verificación ha expirado. Solicita uno nuevo.",
+        )
+
+    if record.get("intentos", 0) >= 5:
+        await col_verif.delete_one({"_id": record["_id"]})
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Demasiados intentos fallidos. Por favor inicia el registro nuevamente.",
+        )
+
+    if record.get("codigo") != data.codigo:
+        await col_verif.update_one({"_id": record["_id"]}, {"$inc": {"intentos": 1}})
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Código de verificación incorrecto.",
+        )
+
+    datos = record["datos_registro"]
+    await _validate_unique_registration(datos["email"], datos["codigo_estudiante"], db)
+
+    token_response = await _create_user_and_tokens(
+        codigo_estudiante=datos["codigo_estudiante"],
+        nombre=datos["nombre"],
+        apellidos=datos.get("apellidos"),
+        email=datos["email"],
+        hashed_pwd=datos["hashed_pwd"],
+        rol=datos["rol"],
+        carrera=datos.get("carrera"),
+        zona_horaria=datos.get("zona_horaria"),
+        db=db,
+    )
+
+    await col_verif.delete_one({"_id": record["_id"]})
+    return token_response
+
+
+async def resend_verification_code(email: str, db: AsyncIOMotorDatabase) -> RegisterPendingResponse:
+    col_verif = db["verificaciones_registro"]
+    record = await col_verif.find_one({"email": email})
+
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No existe un registro pendiente para este correo electrónico.",
+        )
+
+    code = f"{secrets.randbelow(1000000):06d}"
+    now = datetime.now(timezone.utc)
+    expiracion = now + timedelta(minutes=15)
+
+    await col_verif.update_one(
+        {"_id": record["_id"]},
+        {"$set": {"codigo": code, "expiracion": expiracion, "intentos": 0}},
+    )
+
+    nombre = record["datos_registro"].get("nombre", "Usuario")
+    try:
+        sent = await send_verification_email(email, nombre, code)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No se pudo reenviar el correo de verificación.",
+        )
+
+    return RegisterPendingResponse(
+        message="Hemos reenviado un nuevo código de verificación a tu correo electrónico.",
+        email=email,
+        requires_verification=True,
+        dev_code=code if (not sent and settings.app_env == "development") else None,
+    )
+
+
+async def register_user(data: RegisterRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
+    await _validate_unique_registration(data.email, data.codigo_estudiante, db)
+    return await _create_user_and_tokens(
+        codigo_estudiante=data.codigo_estudiante,
+        nombre=data.nombre,
+        apellidos=data.apellidos,
+        email=data.email,
+        hashed_pwd=hash_password(data.password),
+        rol=data.rol,
+        carrera=data.carrera,
+        zona_horaria=data.zona_horaria,
+        db=db,
     )
 
 
@@ -123,11 +410,14 @@ async def register_user(data: RegisterRequest, db: AsyncIOMotorDatabase) -> Toke
 async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
     col = db["usuarios"]
 
-    # 1. Buscar usuario por email o código
+    # 1. Buscar usuario por email o código (soportando ambos esquemas)
     doc = await col.find_one({
         "$or": [
             {"email": data.identificador},
-            {"codigo_estudiante": data.identificador}
+            {"correo_institucional": data.identificador},
+            {"codigo_estudiante": data.identificador},
+            {"perfil_alumno.codigo_estudiante": data.identificador},
+            {"perfil_coordinador.codigo_coordinador": data.identificador},
         ]
     })
     if not doc:
@@ -138,7 +428,8 @@ async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenRespo
         )
 
     # 2. Verificar contraseña
-    if not verify_password(data.password, doc["password"]):
+    stored_hash = doc.get("password") or doc.get("contrasena_hash")
+    if not stored_hash or not verify_password(data.password, stored_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales inválidas.",
@@ -152,7 +443,13 @@ async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenRespo
             detail="La cuenta está desactivada. Contacta al administrador.",
         )
 
-    tokens = _build_tokens(str(doc["_id"]), doc["rol"])
+    # Actualizar último login
+    await col.update_one(
+        {"_id": doc["_id"]},
+        {"$set": {"ultimo_login": datetime.now(timezone.utc)}},
+    )
+
+    tokens = _build_tokens(str(doc["_id"]), doc.get("rol", "estudiante"))
     return TokenResponse(
         **tokens,
         usuario=_usuario_to_public(doc),
@@ -232,7 +529,12 @@ async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
     col_usuarios = db["usuarios"]
     col_recovery = db["recuperacion_password"]
 
-    doc = await col_usuarios.find_one({"email": email})
+    doc = await col_usuarios.find_one({
+        "$or": [
+            {"email": email},
+            {"correo_institucional": email},
+        ]
+    })
     # Respuesta genérica para no revelar si el email existe
     if not doc:
         return {"message": "Si el correo existe, recibirás un enlace de recuperación."}
@@ -277,7 +579,7 @@ async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDataba
     hashed = hash_password(nueva_password)
     await col_usuarios.update_one(
         {"_id": record["usuario_id"]},
-        {"$set": {"password": hashed}},
+        {"$set": {"password": hashed, "contrasena_hash": hashed}},
     )
     await col_recovery.update_one(
         {"_id": record["_id"]},

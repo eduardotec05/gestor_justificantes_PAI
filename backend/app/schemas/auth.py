@@ -41,7 +41,7 @@ class RegisterRequest(BaseModel):
         examples=["MiPassword123!"],
         description="Mínimo 8 caracteres.",
     )
-    rol: Literal["estudiante", "coordinador"] = Field(
+    rol: Literal["estudiante", "coordinador", "ALUMNO", "COORDINADOR"] = Field(
         default="estudiante",
         description="Los administradores sólo pueden crearse internamente.",
     )
@@ -62,6 +62,19 @@ class RefreshTokenRequest(BaseModel):
     """Solicitud de renovación de access token."""
 
     refresh_token: str
+
+
+class VerifyRegistrationRequest(BaseModel):
+    """Verificación de código enviado al correo durante el registro."""
+
+    email: EmailStr
+    codigo: str = Field(..., min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class ResendVerificationRequest(BaseModel):
+    """Solicitud para reenviar el código de verificación de registro."""
+
+    email: EmailStr
 
 
 class ForgotPasswordRequest(BaseModel):
@@ -113,6 +126,15 @@ class TokenResponse(BaseModel):
     refresh_token: str
     token_type: str = "bearer"
     usuario: UsuarioPublico
+
+
+class RegisterPendingResponse(BaseModel):
+    """Respuesta al iniciar registro cuando se requiere verificación por correo."""
+
+    message: str
+    email: EmailStr
+    requires_verification: bool = True
+    dev_code: Optional[str] = None
 
 
 class MessageResponse(BaseModel):

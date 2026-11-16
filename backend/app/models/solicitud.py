@@ -222,16 +222,33 @@ class SolicitudInDB(BaseModel):
                 v["carrera"] = al.get("clave_carrera")
 
         # 4. Motivo
-        mot_str = v.get("motivo")
-        if not v.get("motivo_snapshot") and mot_str:
+        mot_val = v.get("motivo")
+        if isinstance(mot_val, dict):
+            v["motivo_snapshot"] = mot_val
+            v["motivo"] = v.get("motivo_str") or mot_val.get("descripcion_motivo") or mot_val.get("clave_motivo")
+        elif not v.get("motivo_snapshot") and isinstance(mot_val, str):
             v["motivo_snapshot"] = {
-                "clave_motivo": mot_str,
-                "descripcion_motivo": mot_str,
+                "clave_motivo": mot_val,
+                "descripcion_motivo": mot_val,
                 "articulo_rgepa": "RGEPA Art. 53"
             }
         elif v.get("motivo_snapshot") and isinstance(v["motivo_snapshot"], dict):
             if not v.get("motivo"):
                 v["motivo"] = v["motivo_snapshot"].get("descripcion_motivo")
+
+        # 4b. Normalizar estado a minúsculas para el API/Frontend
+        est_map = {
+            "PENDIENTE": "pendiente",
+            "APROBADA": "aprobado",
+            "APROBADO": "aprobado",
+            "RECHAZADA": "rechazado",
+            "RECHAZADO": "rechazado",
+            "REQUIERE_CAMBIOS": "requiere_cambios",
+            "CANCELADA": "rechazado",
+        }
+        est_raw = str(v.get("estado", "pendiente")).upper()
+        if est_raw in est_map:
+            v["estado"] = est_map[est_raw]
 
         # 5. Descripción de la falta
         desc = v.get("descripcion_falta") or v.get("descripcion") or ""
