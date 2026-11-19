@@ -31,7 +31,7 @@ const getStatusBadge = (estado) => {
         case 'rechazado':
             return <span className="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">Rechazado</span>;
         case 'requiere_cambios':
-            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200">Requiere Cambios</span>;
+            return <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200">Requiere cambios</span>;
         default:
             return <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">{estado}</span>;
     }
@@ -159,7 +159,7 @@ export default function HomepageStudent() {
                                                         <CheckCircle size={28} className="text-green-600" strokeWidth={2} />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs uppercase tracking-wider text-green-700 font-bold mb-1">Aprobados Mes</p>
+                                                        <p className="text-xs uppercase tracking-wider text-green-700 font-bold mb-1">Aprobados del mes</p>
                                                         <p className="text-3xl font-black text-gray-800">{stats.aprobadosMes}</p>
                                                     </div>
                                                 </div>
@@ -173,7 +173,7 @@ export default function HomepageStudent() {
                                                         <Clock size={28} className="text-amber-600" strokeWidth={2} />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs uppercase tracking-wider text-amber-700 font-bold mb-1">En Proceso</p>
+                                                        <p className="text-xs uppercase tracking-wider text-amber-700 font-bold mb-1">En proceso</p>
                                                         <p className="text-3xl font-black text-gray-800">{stats.pendientes}</p>
                                                     </div>
                                                 </div>
@@ -187,7 +187,7 @@ export default function HomepageStudent() {
                                                         <BarChart3 size={28} className="text-[var(--rose-700)]" strokeWidth={2} />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs uppercase tracking-wider text-[var(--rose-800)] font-bold mb-1">Total Histórico</p>
+                                                        <p className="text-xs uppercase tracking-wider text-[var(--rose-800)] font-bold mb-1">Total histórico</p>
                                                         <p className="text-3xl font-black text-gray-800">{solicitudes.length}</p>
                                                     </div>
                                                 </div>
@@ -195,9 +195,9 @@ export default function HomepageStudent() {
                                         </div>
 
                                         <div className="flex justify-between items-end mb-4 border-b border-gray-100 pb-4">
-                                            <h3 className="text-xl font-bold text-gray-800">Tus Solicitudes Recientes</h3>
+                                            <h3 className="text-xl font-bold text-gray-800">Tus solicitudes recientes</h3>
                                             <button onClick={() => navigate('/new-request')} className="text-sm font-bold text-[var(--rose-700)] hover:underline flex items-center gap-1">
-                                                <PlusCircle size={16} /> Nueva Solicitud
+                                                <PlusCircle size={16} /> Nueva solicitud
                                             </button>
                                         </div>
                                         

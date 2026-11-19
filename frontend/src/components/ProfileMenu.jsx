@@ -65,7 +65,7 @@ export default function ProfileMenu() {
                             className="flex items-center space-x-3 p-3 hover:bg-gray-50 cursor-pointer rounded-xl transition-all duration-200 text-gray-700 hover:text-[var(--rose-700)] hover:translate-x-1"
                         >
                             <User size={18} strokeWidth={2} />
-                            <span className="text-sm font-semibold">Mi Perfil</span>
+                            <span className="text-sm font-semibold">Mi perfil</span>
                         </div>
                     </div>
                     <div className="p-2 border-t border-gray-100">
@@ -78,7 +78,7 @@ export default function ProfileMenu() {
                             className="flex items-center space-x-3 p-3 hover:bg-red-50 cursor-pointer rounded-xl transition-all duration-200 text-red-600 hover:translate-x-1"
                         >
                             <LogOut size={18} strokeWidth={2} />
-                            <span className="text-sm font-bold">Cerrar Sesión</span>
+                            <span className="text-sm font-bold">Cerrar sesión</span>
                         </div>
                     </div>
                 </div>

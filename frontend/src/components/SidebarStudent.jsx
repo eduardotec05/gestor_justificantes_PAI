@@ -76,16 +76,16 @@ export default function SidebarStudent() {
                         {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Inicio</span>}
                     </div>
 
-                    {/* Mis Solicitudes */}
+                    {/* Mis solicitudes */}
                     <div onClick={() => navigate('/my-requests')} className={isActive('/my-requests') ? navItemActive : navItemInactive}>
                         <FileText size={22} className={`min-w-[22px] ${!isActive('/my-requests') && 'group-hover:scale-110 transition-transform'}`} />
-                        {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Mis Solicitudes</span>}
+                        {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Mis solicitudes</span>}
                     </div>
 
-                    {/* Nueva Solicitud */}
+                    {/* Nueva solicitud */}
                     <div onClick={() => navigate('/new-request')} className={isActive('/new-request') ? navItemActive : navItemInactive}>
                         <PlusCircle size={22} className={`min-w-[22px] ${!isActive('/new-request') && 'group-hover:scale-110 transition-transform'}`} />
-                        {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Nueva Solicitud</span>}
+                        {isSidebarOpen && <span className="ml-4 font-bold text-[15px] tracking-wide">Nueva solicitud</span>}
                     </div>
                 </div>
 

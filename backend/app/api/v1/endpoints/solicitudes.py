@@ -17,7 +17,12 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.core.database import get_db
 from app.dependencies import get_current_active_user
 from app.schemas.auth import UsuarioPublico
-from app.schemas.solicitud import SolicitudCreate, SolicitudResponse, SolicitudUpdateEstado
+from app.schemas.solicitud import (
+    SolicitudCreate,
+    SolicitudResponse,
+    SolicitudUpdateEstado,
+    VerificacionJustificanteResponse,
+)
 from app.services import solicitud_service
 
 router = APIRouter(prefix="/solicitudes", tags=["Solicitudes"])
@@ -52,6 +57,19 @@ async def create_solicitud(
     sol_dict["estudiante_id"] = str(solicitud.estudiante_id)
     
     return sol_dict
+
+
+@router.get(
+    "/verificar/{folio:path}",
+    response_model=VerificacionJustificanteResponse,
+    summary="Verificar autenticidad de un justificante (Público)",
+)
+async def verificar_justificante(
+    folio: str,
+    db: AsyncIOMotorDatabase = Depends(get_db),
+) -> VerificacionJustificanteResponse:
+    """Endpoint público para validar un justificante mediante su folio o código QR."""
+    return await solicitud_service.verificar_justificante_por_folio(folio, db)
 
 
 @router.get(
@@ -183,13 +201,20 @@ async def upload_evidencia(
     if str(owner_id) != current_user.id:
         raise HTTPException(status_code=403, detail="Esta solicitud no te pertenece.")
 
+    content_bytes = await file.read()
+    max_bytes = 5 * 1024 * 1024  # 5 MB
+    if len(content_bytes) > max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="El archivo supera el tamaño máximo permitido de 5 MB.",
+        )
+
     # Guardar archivo físicamente
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     orig_name = file.filename or "evidencia.pdf"
     safe_filename = f"{solicitud_id}_{timestamp}_{orig_name.replace(' ', '_')}"
     filepath = os.path.join("uploads", "evidencias", safe_filename)
 
-    content_bytes = await file.read()
     with open(filepath, "wb") as buffer:
         buffer.write(content_bytes)
 

@@ -1,6 +1,6 @@
 """
 Servicio de envío de correos electrónicos (SMTP).
-Si no hay servidor SMTP configurado en .env, registra el código en consola
+Si no hay servidor SMTP configurado en .env, registra el contenido en consola
 para permitir pruebas en desarrollo local.
 """
 
@@ -8,6 +8,7 @@ import asyncio
 import logging
 import smtplib
 from email.message import EmailMessage
+from html import escape
 
 from app.core.config import settings
 
@@ -34,11 +35,34 @@ def _send_smtp_sync(to_email: str, subject: str, body_text: str, body_html: str)
             server.send_message(msg)
 
 
-async def send_verification_email(to_email: str, nombre: str, code: str) -> bool:
+async def _send_email(
+    to_email: str,
+    subject: str,
+    body_text: str,
+    body_html: str,
+    dev_log_message: str | None = None,
+) -> bool:
     """
-    Envía el código de verificación de 6 dígitos al correo del usuario.
+    Envía un correo electrónico usando SMTP si está configurado.
     Retorna True si se envió por SMTP real, False si no hay SMTP configurado.
     """
+    if settings.smtp_host and settings.smtp_user and settings.smtp_password:
+        try:
+            await asyncio.to_thread(_send_smtp_sync, to_email, subject, body_text, body_html)
+            return True
+        except Exception as exc:
+            logger.error("Error al enviar correo SMTP a %s: %s", to_email, exc)
+            raise
+
+    msg = dev_log_message or f"Para {to_email} | Asunto: {subject}"
+    logger.warning("[MODO DESARROLLO - SIN SMTP] %s", msg)
+    print(f"\n[SIJAF DEV] {msg}\n")
+    return False
+
+
+async def send_verification_email(to_email: str, nombre: str, code: str) -> bool:
+    """Envía el código de verificación de 6 dígitos al correo del usuario."""
+    safe_nombre = escape(nombre)
     subject = "SIJAF — Código de verificación de cuenta"
     body_text = (
         f"Hola {nombre},\n\n"
@@ -49,7 +73,7 @@ async def send_verification_email(to_email: str, nombre: str, code: str) -> bool
     body_html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
       <h2 style="color: #881337; margin-top: 0;">Verificación de cuenta SIJAF</h2>
-      <p>Hola <strong>{nombre}</strong>,</p>
+      <p>Hola <strong>{safe_nombre}</strong>,</p>
       <p>Ingresa el siguiente código de 6 dígitos para completar tu registro:</p>
       <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0;">
         <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #881337;">{code}</span>
@@ -57,19 +81,117 @@ async def send_verification_email(to_email: str, nombre: str, code: str) -> bool
       <p style="color: #6b7280; font-size: 13px;">Este código expira en 15 minutos. Si no solicitaste este registro, ignora este mensaje.</p>
     </div>
     """
-
-    if settings.smtp_host and settings.smtp_user and settings.smtp_password:
-        try:
-            await asyncio.to_thread(_send_smtp_sync, to_email, subject, body_text, body_html)
-            return True
-        except Exception as exc:
-            logger.error("Error al enviar correo SMTP a %s: %s", to_email, exc)
-            raise
-
-    logger.warning(
-        "[MODO DESARROLLO - SIN SMTP] Código de verificación para %s: %s",
+    return await _send_email(
         to_email,
-        code,
+        subject,
+        body_text,
+        body_html,
+        dev_log_message=f"Código de verificación para {to_email}: {code}",
     )
-    print(f"\n[SIJAF DEV] Código de verificación para {to_email}: {code}\n")
-    return False
+
+
+async def send_new_request_to_coordinator_email(
+    *,
+    to_email: str,
+    nombre_coordinador: str,
+    nombre_estudiante: str,
+    codigo_estudiante: str,
+    carrera: str,
+    folio: str,
+    motivo: str,
+    fecha_inicio: str,
+    fecha_fin: str,
+) -> bool:
+    """Notifica a un coordinador cuando un estudiante envía una nueva solicitud."""
+    motivo_fmt = motivo.replace("_", " ").capitalize()
+    subject = f"SIJAF — Nueva solicitud de justificante ({folio})"
+    body_text = (
+        f"Hola {nombre_coordinador},\n\n"
+        f"Se ha registrado una nueva solicitud de justificante en SIJAF.\n\n"
+        f"Folio: {folio}\n"
+        f"Estudiante: {nombre_estudiante} ({codigo_estudiante})\n"
+        f"Carrera: {carrera}\n"
+        f"Motivo: {motivo_fmt}\n"
+        f"Periodo: {fecha_inicio} al {fecha_fin}\n\n"
+        "Ingresa a la plataforma de Coordinación para revisarla y dictaminarla.\n"
+    )
+    body_html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
+      <h2 style="color: #881337; margin-top: 0;">Nueva solicitud de justificante</h2>
+      <p>Hola <strong>{escape(nombre_coordinador)}</strong>,</p>
+      <p>Un estudiante ha enviado una nueva solicitud que requiere tu revisión:</p>
+      <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin: 16px 0;">
+        <p style="margin: 4px 0;"><strong>Folio:</strong> {escape(folio)}</p>
+        <p style="margin: 4px 0;"><strong>Estudiante:</strong> {escape(nombre_estudiante)} ({escape(codigo_estudiante)})</p>
+        <p style="margin: 4px 0;"><strong>Carrera:</strong> {escape(carrera)}</p>
+        <p style="margin: 4px 0;"><strong>Motivo:</strong> {escape(motivo_fmt)}</p>
+        <p style="margin: 4px 0;"><strong>Periodo de falta:</strong> {escape(fecha_inicio)} al {escape(fecha_fin)}</p>
+      </div>
+      <p style="color: #6b7280; font-size: 13px;">Ingresa a SIJAF para revisar la evidencia adjunta y emitir tu dictamen.</p>
+    </div>
+    """
+    return await _send_email(
+        to_email,
+        subject,
+        body_text,
+        body_html,
+        dev_log_message=f"Notificación de nueva solicitud {folio} para coordinador {to_email}",
+    )
+
+
+async def send_decision_to_student_email(
+    *,
+    to_email: str,
+    nombre_estudiante: str,
+    folio: str,
+    estado: str,
+    comentario: str | None = None,
+) -> bool:
+    """Notifica al estudiante cuando el coordinador toma una decisión sobre su solicitud."""
+    estado_map = {
+        "aprobado": ("Aprobada", "#065f46", "#ecfdf5", "#a7f3d0"),
+        "rechazado": ("Rechazada", "#991b1b", "#fef2f2", "#fecaca"),
+        "requiere_cambios": ("Requiere cambios", "#1e40af", "#eff6ff", "#bfdbfe"),
+    }
+    estado_label, text_color, bg_color, border_color = estado_map.get(
+        estado, (estado.replace("_", " ").capitalize(), "#374151", "#f9fafb", "#e5e7eb")
+    )
+
+    subject = f"SIJAF — Tu solicitud {folio} fue {estado_label.lower()}"
+    comentario_texto = f"\nObservaciones de coordinación:\n{comentario}\n" if comentario else ""
+    body_text = (
+        f"Hola {nombre_estudiante},\n\n"
+        f"El coordinador ha revisado tu solicitud de justificante con folio {folio}.\n"
+        f"Estado actual: {estado_label}\n"
+        f"{comentario_texto}\n"
+        "Ingresa a SIJAF para consultar los detalles completos.\n"
+    )
+    comentario_html = (
+        f"""
+        <div style="background: #f9fafb; border-left: 4px solid #881337; padding: 12px 16px; margin: 16px 0; border-radius: 6px;">
+          <p style="margin: 0 0 4px 0; font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: bold;">Observaciones de coordinación</p>
+          <p style="margin: 0; color: #1f2937;">{escape(comentario)}</p>
+        </div>
+        """
+        if comentario
+        else ""
+    )
+    body_html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
+      <h2 style="color: #881337; margin-top: 0;">Actualización de tu solicitud</h2>
+      <p>Hola <strong>{escape(nombre_estudiante)}</strong>,</p>
+      <p>Tu solicitud con folio <strong>{escape(folio)}</strong> ha recibido una resolución:</p>
+      <div style="background: {bg_color}; border: 1px solid {border_color}; border-radius: 10px; padding: 14px; text-align: center; margin: 16px 0;">
+        <span style="font-size: 18px; font-weight: bold; color: {text_color};">{escape(estado_label)}</span>
+      </div>
+      {comentario_html}
+      <p style="color: #6b7280; font-size: 13px;">Ingresa a SIJAF para ver los detalles{ ' o descargar tu constancia oficial' if estado == 'aprobado' else '' }.</p>
+    </div>
+    """
+    return await _send_email(
+        to_email,
+        subject,
+        body_text,
+        body_html,
+        dev_log_message=f"Notificación de dictamen ({estado_label}) de {folio} para {to_email}",
+    )

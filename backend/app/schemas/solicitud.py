@@ -10,7 +10,11 @@ from pydantic import BaseModel, Field
 
 class SolicitudCreate(BaseModel):
     """Datos necesarios para crear una nueva solicitud de justificante."""
-    motivo: str = Field(..., min_length=3, max_length=100, examples=["Motivo de salud"])
+    motivo: Literal["enfermedad", "comision_academica", "fuerza_mayor"] = Field(
+        ...,
+        examples=["enfermedad"],
+        description="Motivos válidos según el RGEPA: Enfermedad, Comisión académica o Fuerza Mayor.",
+    )
     descripcion: Optional[str] = Field(None, max_length=500, examples=["Me enfermé de COVID-19."])
     fecha_inicio: datetime
     fecha_fin: datetime
@@ -58,3 +62,19 @@ class SolicitudResponse(BaseModel):
     foto_perfil: Optional[str] = None
 
     model_config = {"from_attributes": True}
+
+
+class VerificacionJustificanteResponse(BaseModel):
+    """Respuesta pública para validar la autenticidad de un justificante vía QR."""
+    valido: bool
+    folio: str
+    estado: str
+    nombre_estudiante: str
+    codigo_estudiante: Optional[str] = None
+    carrera: Optional[str] = None
+    motivo: str
+    fecha_inicio: datetime
+    fecha_fin: datetime
+    fecha_solicitud: Optional[datetime] = None
+    fecha_expedicion: Optional[datetime] = None
+    coordinador: Optional[str] = None

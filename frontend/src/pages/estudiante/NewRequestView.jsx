@@ -89,12 +89,20 @@ export default function NewRequestView() {
         }
     };
 
+    const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+
     const handleValidFile = (file) => {
-        if (file.type === 'application/pdf') {
-            setFormData(prev => ({ ...prev, documento: file }));
-        } else {
+        if (file.type !== 'application/pdf') {
             alert('Formato no válido. Por favor, sube únicamente archivos PDF.');
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
         }
+        if (file.size > MAX_FILE_SIZE_BYTES) {
+            alert('El archivo supera el tamaño máximo permitido de 5 MB.');
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
+        }
+        setFormData(prev => ({ ...prev, documento: file }));
     };
 
     const handleDragOver = (e) => {
@@ -194,7 +202,7 @@ export default function NewRequestView() {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
                             <div>
                                 <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                                    Nueva Solicitud
+                                    Nueva solicitud
                                 </h1>
                                 <p className="text-gray-500 mt-2 text-sm sm:text-base font-medium flex items-center">
                                     <FileText className="w-4 h-4 mr-2 text-[var(--rose-700)]" />
@@ -219,7 +227,7 @@ export default function NewRequestView() {
                                     <div className="space-y-3">
                                         <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
                                             <Info size={16} className="text-[var(--rose-700)]" />
-                                            Motivo de Solicitud
+                                            Motivo de solicitud
                                         </label>
                                         <div className="relative">
                                             <select 
@@ -231,10 +239,8 @@ export default function NewRequestView() {
                                             >
                                                 <option value="" disabled>Selecciona un motivo...</option>
                                                 <option value="enfermedad">Enfermedad</option>
-                                                <option value="causas_academicas">Causas académicas</option>
-                                                <option value="asuntos_personales">Asuntos personales</option>
-                                                <option value="participacion_eventos">Participación en eventos</option>
-                                                <option value="otro">Otro</option>
+                                                <option value="comision_academica">Comisión académica</option>
+                                                <option value="fuerza_mayor">Fuerza mayor</option>
                                             </select>
                                             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-5 text-gray-500">
                                                 <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
@@ -246,7 +252,7 @@ export default function NewRequestView() {
                                         <div className="space-y-3">
                                             <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
                                                 <Calendar size={16} className="text-[var(--rose-700)]" />
-                                                Fecha de Inicio
+                                                Fecha de inicio
                                             </label>
                                             <input 
                                                 type="date" 
@@ -261,7 +267,7 @@ export default function NewRequestView() {
                                         <div className="space-y-3">
                                             <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
                                                 <Calendar size={16} className="text-[var(--rose-700)]" />
-                                                Fecha de Fin
+                                                Fecha de fin
                                             </label>
                                             <input 
                                                 type="date" 
@@ -325,7 +331,7 @@ export default function NewRequestView() {
                                 <div className="space-y-3">
                                     <label className="flex items-center gap-2 text-sm uppercase tracking-widest font-bold text-gray-600">
                                         <FileText size={16} className="text-[var(--rose-700)]" />
-                                        Justificación Detallada
+                                        Justificación detallada
                                     </label>
                                     <textarea 
                                         name="justificacion"
@@ -342,7 +348,7 @@ export default function NewRequestView() {
                                     <label className="flex items-center justify-between text-sm uppercase tracking-widest font-bold text-gray-600">
                                         <span className="flex items-center gap-2">
                                             <ShieldAlert size={16} className="text-[var(--rose-700)]" />
-                                            Evidencia Documental (Solo PDF)
+                                            Evidencia documental (solo PDF)
                                         </span>
                                     </label>
                                     
@@ -371,7 +377,7 @@ export default function NewRequestView() {
                                             </div>
                                             
                                             <h4 className="text-xl font-bold text-gray-800 mb-2">Haz clic para subir o arrastra tu archivo</h4>
-                                            <p className="text-gray-500 font-medium pb-2">Tamaño máximo recomendado: 10MB.</p>
+                                            <p className="text-gray-500 font-medium pb-2">Tamaño máximo permitido: 5MB.</p>
                                         </div>
                                     ) : (
                                         <div className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 group">
@@ -458,7 +464,7 @@ export default function NewRequestView() {
                             
                             <div className="space-y-2">
                                 <h3 className="text-2xl font-extrabold tracking-tight text-gray-900">
-                                    ¡Solicitud Enviada!
+                                    ¡Solicitud enviada!
                                 </h3>
                                 <p className="text-gray-500 font-medium leading-relaxed">
                                     Tu solicitud de justificante ha sido registrada de manera exitosa en el sistema. ¿Qué deseas hacer ahora?
@@ -473,13 +479,13 @@ export default function NewRequestView() {
                                     }}
                                     className="w-full bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:brightness-110 active:scale-[0.98] transition-all duration-200 px-6 py-4 rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2"
                                 >
-                                    Ir a Mis Solicitudes
+                                    Ir a mis solicitudes
                                 </button>
                                 <button
                                     onClick={() => setShowModal(false)}
                                     className="w-full bg-gradient-to-r from-[var(--rose-400)] to-[var(--rose-700)] text-white hover:shadow-md hover:brightness-110 active:scale-[0.98] transition-all duration-200 px-6 py-4 rounded-2xl font-bold text-base shadow-lg flex items-center justify-center gap-2"
                                 >
-                                    Quedarse Aquí
+                                    Quedarse aquí
                                 </button>
                             </div>
                         </div>

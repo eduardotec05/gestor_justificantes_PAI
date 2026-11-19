@@ -103,7 +103,7 @@ export default function PendingReqView() {
                         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight'>
-                                    Solicitudes Pendientes
+                                    Solicitudes pendientes
                                 </h1>
                                 <p className='text-gray-500 mt-2 text-sm sm:text-base font-medium flex items-center'>
                                     <Clock className='w-4 h-4 mr-2 text-[var(--rose-700)]' />
@@ -210,7 +210,7 @@ export default function PendingReqView() {
                                                         className='inline-flex items-center justify-center px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:border-[var(--rose-200)] hover:bg-rose-50 transition-all font-semibold text-sm shadow-sm group-hover:border-[var(--rose-200)]'
                                                     >
                                                         <Eye className='w-4 h-4 mr-2' />
-                                                        Ver Detalles
+                                                        Ver detalles
                                                     </button>
                                                 </td>
                                             </tr>
@@ -283,11 +283,11 @@ export default function PendingReqView() {
                                 </div>
 
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha inicio</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_inicio)}</p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha fin</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_fin)}</p>
                                 </div>
 
@@ -309,7 +309,7 @@ export default function PendingReqView() {
                             {/* Documento Adjunto (Visualización/Descarga) */}
                             {selectedRequest.evidencias && selectedRequest.evidencias.length > 0 && (
                                 <div className="pt-2">
-                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</h4>
+                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia adjunta</h4>
                                     <div className="flex flex-col gap-2">
                                         {selectedRequest.evidencias.map((ev, idx) => (
                                             <a
@@ -341,7 +341,7 @@ export default function PendingReqView() {
                                 className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300 font-semibold text-sm shadow-sm hover:shadow transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center gap-1.5 sm:gap-2"
                             >
                                 <Clock className="w-4 h-4" />
-                                <span className="hidden sm:inline">En Espera</span>
+                                <span className="hidden sm:inline">En espera</span>
                             </button>
                             <button
                                 onClick={() => openCommentModal('Rechazado')}
@@ -408,7 +408,7 @@ export default function PendingReqView() {
                                 onClick={() => handleAction(selectedRequest, pendingActionType)}
                                 className={`px-5 py-2.5 rounded-xl text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 ${pendingActionType === 'Aprobado' ? 'bg-emerald-600 hover:bg-emerald-700' : pendingActionType === 'Rechazado' ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-500 hover:bg-amber-600'}`}
                             >
-                                Confirmar y Proceder
+                                Confirmar y proceder
                             </button>
                         </div>
                     </div>

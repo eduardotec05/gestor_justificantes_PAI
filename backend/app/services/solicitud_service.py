@@ -3,7 +3,10 @@ Servicios para la gestión de solicitudes.
 Contiene la lógica de negocio y las consultas a la base de datos.
 """
 
+import asyncio
 from datetime import datetime, timezone
+import logging
+import os
 import random
 from typing import Optional, List
 from fastapi import HTTPException, status
@@ -12,9 +15,29 @@ from bson import ObjectId
 
 from app.schemas.auth import UsuarioPublico
 from app.models.solicitud import SolicitudInDB, HistorialEstado
-from app.schemas.solicitud import SolicitudCreate, SolicitudUpdateEstado
+from app.schemas.solicitud import (
+    SolicitudCreate,
+    SolicitudUpdateEstado,
+    VerificacionJustificanteResponse,
+)
+from app.services.email_service import (
+    send_new_request_to_coordinator_email,
+    send_decision_to_student_email,
+)
 from app.services.pdf_service import generar_pdf_justificante
-import os
+
+logger = logging.getLogger(__name__)
+
+
+def _schedule_email_task(coro) -> None:
+    """Ejecuta el envío de correo en segundo plano sin bloquear ni fallar la petición."""
+    task = asyncio.create_task(coro)
+
+    def _on_done(t: asyncio.Task) -> None:
+        if not t.cancelled() and (exc := t.exception()):
+            logger.error("Error en envío de correo en segundo plano: %s", exc)
+
+    task.add_done_callback(_on_done)
 
 _ESTADO_TO_DB = {
     "pendiente": "PENDIENTE",
@@ -93,6 +116,53 @@ async def create_solicitud(
 
     # Recupera el documento creado para asegurar el ID
     created_doc = await db.solicitudes.find_one({"_id": result.inserted_id})
+
+    # Notificar por correo a los coordinadores de la carrera (y coordinadores generales)
+    coord_query: dict = {
+        "rol": {"$in": ["coordinador", "COORDINADOR"]},
+        "activo": {"$ne": False},
+    }
+    if user.carrera:
+        coord_query["$or"] = [
+            {"carrera": user.carrera},
+            {"perfil_coordinador.clave_carrera": user.carrera},
+            {"carrera": None},
+            {"carrera": {"$exists": False}},
+        ]
+
+    coordinadores = await db.usuarios.find(
+        coord_query,
+        {"email": 1, "correo_institucional": 1, "nombre": 1, "apellidos": 1, "perfil_coordinador": 1},
+    ).to_list(length=50)
+
+    fecha_inicio_str = data.fecha_inicio.strftime("%d/%m/%Y")
+    fecha_fin_str = data.fecha_fin.strftime("%d/%m/%Y")
+    seen_emails: set[str] = set()
+    for coord in coordinadores:
+        coord_email = coord.get("email") or coord.get("correo_institucional")
+        if not coord_email or coord_email in seen_emails:
+            continue
+        seen_emails.add(coord_email)
+        pc = coord.get("perfil_coordinador") or {}
+        nombre_coord = (
+            f"{coord.get('nombre', '')} {coord.get('apellidos', '')}".strip()
+            or pc.get("nombre_completo")
+            or "Coordinador"
+        )
+        _schedule_email_task(
+            send_new_request_to_coordinator_email(
+                to_email=coord_email,
+                nombre_coordinador=nombre_coord,
+                nombre_estudiante=nombre_estudiante,
+                codigo_estudiante=user.codigo_estudiante,
+                carrera=user.carrera or "Sin especificar",
+                folio=folio,
+                motivo=data.motivo,
+                fecha_inicio=fecha_inicio_str,
+                fecha_fin=fecha_fin_str,
+            )
+        )
+
     return SolicitudInDB(**created_doc)
 
 
@@ -275,4 +345,117 @@ async def update_solicitud_estado(
         return_document=True
     )
 
+    # Notificar por correo al estudiante cuando el coordinador toma una decisión
+    if data.estado in ("aprobado", "rechazado", "requiere_cambios"):
+        est_id = sol_doc.get("estudiante_id") or (sol_doc.get("alumno") or {}).get("id_usuario")
+        est_doc = await db.usuarios.find_one(
+            {"_id": est_id},
+            {"email": 1, "correo_institucional": 1, "nombre": 1, "apellidos": 1},
+        ) if est_id else None
+
+        alumno_embedded = sol_doc.get("alumno") or {}
+        est_email = (
+            (est_doc.get("email") or est_doc.get("correo_institucional")) if est_doc else None
+        ) or alumno_embedded.get("correo_institucional")
+
+        if est_email:
+            nombre_est = (
+                f"{est_doc.get('nombre', '')} {est_doc.get('apellidos', '')}".strip()
+                if est_doc
+                else ""
+            ) or sol_doc.get("nombre_estudiante") or alumno_embedded.get("nombre_completo") or "Estudiante"
+            folio_val = sol_doc.get("folio") or sol_doc.get("folio_solicitud") or "S/F"
+            _schedule_email_task(
+                send_decision_to_student_email(
+                    to_email=est_email,
+                    nombre_estudiante=nombre_est,
+                    folio=folio_val,
+                    estado=data.estado,
+                    comentario=data.comentario,
+                )
+            )
+
     return SolicitudInDB(**result)
+
+
+async def verificar_justificante_por_folio(
+    folio: str,
+    db: AsyncIOMotorDatabase,
+) -> VerificacionJustificanteResponse:
+    """Consulta pública para verificar la autenticidad de un justificante por folio."""
+    sol_doc = await db.solicitudes.find_one({
+        "$or": [
+            {"folio": folio},
+            {"folio_solicitud": folio},
+        ]
+    })
+    if not sol_doc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No se encontró ningún justificante con este folio.",
+        )
+
+    sol = SolicitudInDB(**sol_doc)
+    est_id = sol_doc.get("estudiante_id") or (sol_doc.get("alumno") or {}).get("id_usuario")
+    est_doc = await db.usuarios.find_one(
+        {"_id": est_id},
+        {"codigo_estudiante": 1, "carrera": 1, "perfil_alumno": 1, "nombre": 1, "apellidos": 1},
+    ) if est_id else None
+
+    pa = (est_doc or {}).get("perfil_alumno") or {}
+    alumno_emb = sol_doc.get("alumno") or {}
+    codigo_est = (
+        sol.codigo_estudiante
+        or (est_doc or {}).get("codigo_estudiante")
+        or pa.get("codigo_estudiante")
+        or alumno_emb.get("codigo_estudiante")
+    )
+    carrera = (
+        sol.carrera
+        or (est_doc or {}).get("carrera")
+        or pa.get("nombre_carrera")
+        or pa.get("clave_carrera")
+        or alumno_emb.get("clave_carrera")
+    )
+
+    fecha_solicitud = sol_doc.get("fecha_solicitud") or (
+        sol.historial_estados[0].fecha if sol.historial_estados else None
+    )
+    dictamen = sol_doc.get("dictamen") or {}
+    fecha_expedicion = (
+        (sol.archivo_generado.fecha_generado if sol.archivo_generado else None)
+        or dictamen.get("fecha_dictamen")
+    )
+
+    coordinador_nombre = None
+    coord_id = None
+    for h in reversed(sol_doc.get("historial_estados") or []):
+        if h.get("coordinador_id"):
+            coord_id = h["coordinador_id"]
+            break
+    if coord_id:
+        coord_doc = await db.usuarios.find_one(
+            {"_id": coord_id},
+            {"nombre": 1, "apellidos": 1, "perfil_coordinador": 1},
+        )
+        if coord_doc:
+            pc = coord_doc.get("perfil_coordinador") or {}
+            coordinador_nombre = (
+                f"{coord_doc.get('nombre', '')} {coord_doc.get('apellidos', '')}".strip()
+                or pc.get("nombre_completo")
+            )
+
+    return VerificacionJustificanteResponse(
+        valido=(sol.estado == "aprobado"),
+        folio=sol.folio,
+        estado=sol.estado,
+        nombre_estudiante=sol.nombre_estudiante,
+        codigo_estudiante=codigo_est,
+        carrera=carrera,
+        motivo=sol.motivo,
+        fecha_inicio=sol.fecha_inicio,
+        fecha_fin=sol.fecha_fin,
+        fecha_solicitud=fecha_solicitud,
+        fecha_expedicion=fecha_expedicion,
+        coordinador=coordinador_nombre,
+    )
