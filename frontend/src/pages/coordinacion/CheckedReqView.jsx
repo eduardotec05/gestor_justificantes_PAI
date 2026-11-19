@@ -65,7 +65,7 @@ export default function CheckedReqView() {
             return (
                 <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100 text-blue-700 border border-blue-200">
                     <Clock className="w-3.5 h-3.5 mr-1" />
-                    Requiere Cambios
+                    Requiere cambios
                 </span>
             );
         }
@@ -85,7 +85,7 @@ export default function CheckedReqView() {
                         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight'>
-                                    Historial de Solicitudes
+                                    Historial de solicitudes
                                 </h1>
                                 <p className='text-gray-500 mt-2 text-sm sm:text-base font-medium flex items-center'>
                                     <History className='w-4 h-4 mr-2 text-[var(--rose-700)]' />
@@ -289,11 +289,11 @@ export default function CheckedReqView() {
                                 </div>
 
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha inicio</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_inicio)}</p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha fin</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_fin)}</p>
                                 </div>
 
@@ -315,7 +315,7 @@ export default function CheckedReqView() {
                             {/* Documento Adjunto (Visualización/Descarga) */}
                             {selectedRequest.evidencias && selectedRequest.evidencias.length > 0 && (
                                 <div className="pt-2">
-                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</h4>
+                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia adjunta</h4>
                                     <div className="flex flex-col gap-2">
                                         {selectedRequest.evidencias.map((ev, idx) => (
                                             <a
@@ -354,7 +354,7 @@ export default function CheckedReqView() {
                                             <Download size={24} strokeWidth={2.5} />
                                         </div>
                                         <div className="flex-1 mr-4">
-                                            <p className="text-base font-extrabold text-[var(--rose-900)]">Descargar Justificante PDF</p>
+                                            <p className="text-base font-extrabold text-[var(--rose-900)]">Descargar justificante PDF</p>
                                             <p className="text-xs text-[var(--rose-700)] font-medium mt-0.5">Generado el {formatDate(selectedRequest.archivo_generado.fecha_generado)}</p>
                                         </div>
                                     </a>
@@ -368,7 +368,7 @@ export default function CheckedReqView() {
                                 onClick={closeModal}
                                 className="px-5 py-2.5 rounded-xl text-gray-700 font-semibold text-sm hover:bg-gray-200 shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 border border-gray-300 bg-white"
                             >
-                                Cerrar Ventana
+                                Cerrar ventana
                             </button>
                         </div>
                     </div>

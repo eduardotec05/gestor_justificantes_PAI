@@ -71,7 +71,7 @@ export default function NotificationsView() {
                                 <div>
                                     <h1 className="text-3xl font-extrabold text-gray-800 tracking-tight flex items-center gap-3">
                                         <BellRing size={32} className="text-[var(--rose-700)]" />
-                                        Centro de Notificaciones
+                                        Centro de notificaciones
                                     </h1>
                                     <p className="text-gray-500 font-medium mt-2">
                                         {unreadCount > 0

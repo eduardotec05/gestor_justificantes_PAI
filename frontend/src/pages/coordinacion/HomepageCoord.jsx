@@ -176,7 +176,7 @@ export default function HomepageCoord() {
                                 return (
                                     <div className="w-full mt-4 space-y-4">
                                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
-                                            <h3 className="text-xl font-bold text-gray-800">Nuevas Solicitudes</h3>
+                                            <h3 className="text-xl font-bold text-gray-800">Nuevas solicitudes</h3>
                                             <div className="relative w-full sm:w-64">
                                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                                                 <input 
@@ -287,11 +287,11 @@ export default function HomepageCoord() {
                                 </div>
 
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Inicio</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha inicio</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_inicio)}</p>
                                 </div>
                                 <div className="col-span-2 sm:col-span-1">
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha Fin</p>
+                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5" />Fecha fin</p>
                                     <p className="text-base font-medium text-gray-900">{formatDate(selectedRequest.fecha_fin)}</p>
                                 </div>
 
@@ -313,7 +313,7 @@ export default function HomepageCoord() {
                             {/* Documento Adjunto (Visualización/Descarga) */}
                             {selectedRequest.evidencias && selectedRequest.evidencias.length > 0 && (
                                 <div className="pt-2">
-                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia Adjunta</h4>
+                                    <h4 className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-2">Evidencia adjunta</h4>
                                     <div className="flex flex-col gap-2">
                                         {selectedRequest.evidencias.map((ev, idx) => (
                                             <a
@@ -353,7 +353,7 @@ export default function HomepageCoord() {
                                             <Download size={24} strokeWidth={2.5} />
                                         </div>
                                         <div className="flex-1 mr-4">
-                                            <p className="text-base font-extrabold text-[var(--rose-900)]">Descargar Justificante PDF</p>
+                                            <p className="text-base font-extrabold text-[var(--rose-900)]">Descargar justificante PDF</p>
                                             <p className="text-xs text-[var(--rose-700)] font-medium mt-0.5">Generado el {formatDate(selectedRequest.archivo_generado.fecha_generado)}</p>
                                         </div>
                                     </a>
@@ -370,7 +370,7 @@ export default function HomepageCoord() {
                                         className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100 hover:border-amber-300 font-semibold text-sm shadow-sm hover:shadow transition-all duration-200 hover:scale-105 active:scale-95 flex items-center justify-center gap-1.5 sm:gap-2"
                                     >
                                         <Clock className="w-4 h-4" />
-                                        <span className="hidden sm:inline">En Espera</span>
+                                        <span className="hidden sm:inline">En espera</span>
                                     </button>
                                     <button
                                         onClick={() => openCommentModal('Rechazado')}
@@ -392,7 +392,7 @@ export default function HomepageCoord() {
                                     onClick={closeModal}
                                     className="px-5 py-2.5 rounded-xl text-gray-700 font-semibold text-sm hover:bg-gray-200 shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 border border-gray-300 bg-white"
                                 >
-                                    Cerrar Ventana
+                                    Cerrar ventana
                                 </button>
                             )}
                         </div>

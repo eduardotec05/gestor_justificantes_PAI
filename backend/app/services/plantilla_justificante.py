@@ -6,7 +6,7 @@ Endpoint FastAPI para generar PDFs de justificantes de inasistencia.
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 from datetime import date
 import io
 
@@ -17,6 +17,8 @@ from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY, TA_RIGHT
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
 )
+from reportlab.graphics.barcode import qr
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib import colors
 from reportlab.lib.colors import HexColor
 
@@ -43,6 +45,7 @@ class JustificanteRequest(BaseModel):
     nombre_coordinador: str = "Mtro. Miguel Ángel Sanabria Valdez"
     ciudad: str = "Tepatitlán de Morelos, Jalisco"
     fecha_emision: str = None          # ej. "11 de marzo del 2026"
+    qr_url: Optional[str] = None       # URL pública para verificar autenticidad
 
 
 # ─────────────────────────────────────────────
@@ -206,7 +209,7 @@ def build_justificante_pdf(data: JustificanteRequest) -> bytes:
         "órdenes para cualquier duda o aclaración al respecto."
     )
     story.append(Paragraph(p3, estilo_cuerpo))
-    story.append(Spacer(1, 1.5 * cm))
+    story.append(Spacer(1, 0.9 * cm))
 
     # — Bloque de firma —
     fecha_emision = data.fecha_emision or f"______ de __________ del {data.año}"
@@ -221,7 +224,7 @@ def build_justificante_pdf(data: JustificanteRequest) -> bytes:
         f"{data.ciudad} a {fecha_emision}",
         estilo_centro
     ))
-    story.append(Spacer(1, 1.8 * cm))
+    story.append(Spacer(1, 1.2 * cm))
 
     # Línea de firma
     linea_firma = Table(
@@ -245,10 +248,58 @@ def build_justificante_pdf(data: JustificanteRequest) -> bytes:
 
     story.append(Paragraph(data.nombre_coordinador, estilo_firma))
     story.append(Paragraph("Coordinador de carrera", estilo_centro))
-    story.append(Spacer(1, 0.3 * cm))
+    story.append(Spacer(1, 0.4 * cm))
+
+    # — Código QR de verificación de autenticidad —
+    if data.qr_url:
+        qr_widget = qr.QrCodeWidget(data.qr_url)
+        bounds = qr_widget.getBounds()
+        qr_size = 2.2 * cm
+        w = bounds[2] - bounds[0]
+        h = bounds[3] - bounds[1]
+        qr_drawing = Drawing(qr_size, qr_size, transform=[qr_size / w, 0, 0, qr_size / h, 0, 0])
+        qr_drawing.add(qr_widget)
+
+        estilo_qr_titulo = ParagraphStyle(
+            "QRTitulo",
+            fontName="Helvetica-Bold",
+            fontSize=8,
+            textColor=AZUL_UDG,
+            leading=11,
+        )
+        estilo_qr_texto = ParagraphStyle(
+            "QRTexto",
+            fontName="Helvetica",
+            fontSize=7.5,
+            textColor=HexColor("#555555"),
+            leading=10,
+        )
+        qr_info = [
+            Paragraph("VERIFICACIÓN DE AUTENTICIDAD", estilo_qr_titulo),
+            Paragraph(
+                f"Escanea este código QR para comprobar la validez oficial de este justificante (Folio: <b>{data.folio}</b>).",
+                estilo_qr_texto,
+            ),
+            Paragraph(data.qr_url, estilo_qr_texto),
+        ]
+        tabla_qr = Table(
+            [[qr_drawing, qr_info]],
+            colWidths=[2.6 * cm, 13.9 * cm],
+        )
+        tabla_qr.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("BOX", (0, 0), (-1, -1), 0.5, HexColor("#d1d5db")),
+            ("BACKGROUND", (0, 0), (-1, -1), HexColor("#f9fafb")),
+        ]))
+        story.append(tabla_qr)
+        story.append(Spacer(1, 0.3 * cm))
 
     # — Pie de página —
-    story.append(Spacer(1, 1 * cm))
+    story.append(Spacer(1, 0.3 * cm))
     story.append(HRFlowable(width="100%", thickness=0.5, color=HexColor("#aaaaaa")))
     story.append(Spacer(1, 0.2 * cm))
 

@@ -65,7 +65,7 @@ export default function StudentsReq() {
                         <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up'>
                             <div>
                                 <h1 className='text-3xl font-extrabold text-gray-900 tracking-tight'>
-                                    Mis Solicitudes
+                                    Mis solicitudes
                                 </h1>
                                 <p className='text-gray-500 mt-2 text-sm sm:text-base font-medium flex items-center'>
                                     <FileText className='w-4 h-4 mr-2 text-[var(--rose-700)]' />

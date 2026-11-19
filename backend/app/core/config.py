@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     # App
     app_env: str = "development"
     cors_origins: str = "http://localhost:5173"
+    frontend_url: str = "http://localhost:5173"
 
     # SMTP (opcional; si no se configura, los códigos se muestran en consola en desarrollo)
     smtp_host: str = ""
