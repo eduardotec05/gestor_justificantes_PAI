@@ -34,7 +34,8 @@ from app.schemas.auth import (
     UsuarioPublico,
     TokenResponse,
 )
-from app.services.email_service import send_verification_email
+from app.services.email_service import send_verification_email, send_password_reset_email
+from app.services.audit_service import log_audit_event
 
 # ─── Contexto de hashing ──────────────────────────────────────────────────────
 
@@ -462,6 +463,14 @@ async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenRespo
         {"$set": {"ultimo_login": datetime.now(timezone.utc)}},
     )
 
+    log_audit_event(
+        db=db,
+        tipo_evento="LOGIN_EXITOSO",
+        id_usuario=str(doc["_id"]),
+        correo_usuario=doc.get("email") or doc.get("correo_institucional"),
+        detalles_accion={"rol": doc.get("rol", "estudiante")}
+    )
+
     tokens = _build_tokens(str(doc["_id"]), doc.get("rol", "estudiante"))
     return TokenResponse(
         **tokens,
@@ -535,25 +544,46 @@ async def get_current_user(token: str, db: AsyncIOMotorDatabase) -> UsuarioPubli
 
 async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
     """
-    Genera y persiste un token de recuperación.
-    En producción, aquí enviarías el email con el link.
-    Devuelve el token para que el endpoint lo retorne en desarrollo.
+    Genera y persiste un token de recuperación y envía el correo con el enlace.
+    Acepta tanto correo institucional como código de estudiante.
+    En desarrollo, devuelve además el token y la URL para pruebas locales.
     """
     col_usuarios = db["usuarios"]
     col_recovery = db["recuperacion_password"]
+    term = email.strip()
 
     doc = await col_usuarios.find_one({
         "$or": [
-            {"email": email},
-            {"correo_institucional": email},
+            {"email": term},
+            {"correo_institucional": term},
+            {"codigo_estudiante": term},
+            {"perfil_alumno.codigo_estudiante": term},
+            {"perfil_coordinador.codigo_coordinador": term},
         ]
     })
-    # Respuesta genérica para no revelar si el email existe
+    # Respuesta genérica para no revelar si el identificador existe
     if not doc:
-        return {"message": "Si el correo existe, recibirás un enlace de recuperación."}
+        return {"message": "Si la cuenta existe, recibirás un enlace de recuperación en tu correo institucional."}
+
+    dest_email = doc.get("email") or doc.get("correo_institucional")
+    if not dest_email:
+        return {"message": "Si la cuenta existe, recibirás un enlace de recuperación en tu correo institucional."}
+
+    nombre_usuario = (
+        f"{doc.get('nombre', '')} {doc.get('apellidos', '')}".strip()
+        or (doc.get("perfil_alumno") or {}).get("nombre_completo")
+        or (doc.get("perfil_coordinador") or {}).get("nombre_completo")
+        or "Usuario"
+    )
 
     token = secrets.token_urlsafe(48)
     expiracion = datetime.now(timezone.utc) + timedelta(hours=2)
+
+    # Invalidar tokens anteriores pendientes de este usuario
+    await col_recovery.update_many(
+        {"usuario_id": doc["_id"], "usado": False},
+        {"$set": {"usado": True, "revocado": True}}
+    )
 
     await col_recovery.insert_one(
         {
@@ -561,15 +591,65 @@ async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
             "token": token,
             "expiracion": expiracion,
             "usado": False,
+            "creado_en": datetime.now(timezone.utc),
         }
     )
 
+    # Construir URL del frontend
+    base_url = settings.frontend_url.rstrip("/")
+    base_path = settings.public_base_path.rstrip("/")
+    reset_url = f"{base_url}{base_path}/reset-password?token={token}"
+
+    try:
+        await send_password_reset_email(dest_email, nombre_usuario, reset_url)
+    except Exception as exc:
+        print(f"[AUTH ERROR] Error enviando correo de recuperación: {exc}")
+
     response = {
-        "message": "Si el correo existe, recibirás un enlace de recuperación.",
+        "message": "Si la cuenta existe, recibirás un enlace de recuperación en tu correo institucional.",
     }
     if settings.app_env == "development":
         response["_dev_token"] = token
+        response["_dev_reset_url"] = reset_url
     return response
+
+
+async def verify_password_reset_token(token: str, db: AsyncIOMotorDatabase) -> dict:
+    """Verifica si un token de restablecimiento es válido y no ha expirado."""
+    col_recovery = db["recuperacion_password"]
+    col_usuarios = db["usuarios"]
+
+    record = await col_recovery.find_one({"token": token, "usado": False})
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de recuperación es inválido o ya ha sido utilizado.",
+        )
+
+    exp = record["expiracion"]
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+
+    if exp < datetime.now(timezone.utc):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El enlace de recuperación ha expirado. Por favor solicita uno nuevo.",
+        )
+
+    doc = await col_usuarios.find_one({"_id": record["usuario_id"]})
+    email_masked = ""
+    if doc:
+        raw_email = doc.get("email") or doc.get("correo_institucional") or ""
+        if "@" in raw_email:
+            parts = raw_email.split("@")
+            prefix = parts[0][:3] if len(parts[0]) >= 3 else parts[0]
+            email_masked = f"{prefix}***@{parts[1]}"
+
+    return {
+        "valid": True,
+        "email_masked": email_masked,
+        "message": "Token válido.",
+    }
 
 
 async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDatabase) -> dict:
@@ -583,7 +663,11 @@ async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDataba
             detail="Token inválido o ya utilizado.",
         )
 
-    if record["expiracion"].replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
+    exp = record["expiracion"]
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+
+    if exp < datetime.now(timezone.utc):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="El token ha expirado. Solicita uno nuevo.",
@@ -596,7 +680,7 @@ async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDataba
     )
     await col_recovery.update_one(
         {"_id": record["_id"]},
-        {"$set": {"usado": True}},
+        {"$set": {"usado": True, "usado_en": datetime.now(timezone.utc)}},
     )
 
-    return {"message": "Contraseña actualizada correctamente."}
+    return {"message": "Contraseña actualizada correctamente. Ya puedes iniciar sesión."}

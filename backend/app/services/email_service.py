@@ -195,3 +195,39 @@ async def send_decision_to_student_email(
         body_html,
         dev_log_message=f"Notificación de dictamen ({estado_label}) de {folio} para {to_email}",
     )
+
+
+async def send_password_reset_email(to_email: str, nombre: str, reset_url: str) -> bool:
+    """Envía el correo con el enlace seguro para restablecer contraseña."""
+    safe_nombre = escape(nombre)
+    subject = "SIJAF — Recuperación de contraseña"
+    body_text = (
+        f"Hola {nombre},\n\n"
+        "Hemos recibido una solicitud para restablecer tu contraseña en el Sistema Interno de Justificación Automatizado de Faltas (SIJAF).\n\n"
+        f"Haz clic en el siguiente enlace para crear una nueva contraseña:\n{reset_url}\n\n"
+        "Este enlace es válido por 2 horas y solo puede utilizarse una vez.\n"
+        "Si tú no solicitaste este cambio, puedes ignorar este correo; tu cuenta permanecerá segura.\n"
+    )
+    body_html = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
+      <h2 style="color: #881337; margin-top: 0;">Recuperación de contraseña SIJAF</h2>
+      <p>Hola <strong>{safe_nombre}</strong>,</p>
+      <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta institucional en SIJAF.</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{reset_url}" style="background-color: #881337; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block;">
+          Restablecer mi contraseña
+        </a>
+      </div>
+      <p style="color: #4b5563; font-size: 13px; line-height: 1.5;">O copia y pega el siguiente enlace en tu navegador:<br><a href="{reset_url}" style="color: #881337; word-break: break-all;">{reset_url}</a></p>
+      <hr style="border: none; border-top: 1px solid #f3f4f6; margin: 24px 0;" />
+      <p style="color: #9ca3af; font-size: 12px;">Este enlace expira en 2 horas y solo puede utilizarse una vez. Si no solicitaste este restablecimiento, desestima este mensaje.</p>
+    </div>
+    """
+    return await _send_email(
+        to_email,
+        subject,
+        body_text,
+        body_html,
+        dev_log_message=f"Enlace de recuperación para {to_email}: {reset_url}",
+    )
+

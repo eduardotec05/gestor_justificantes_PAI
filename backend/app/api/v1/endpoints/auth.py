@@ -242,19 +242,30 @@ async def upload_avatar(
 
 @router.post(
     "/forgot-password",
-    response_model=MessageResponse,
     summary="Solicitar recuperación de contraseña",
 )
 async def forgot_password(
     data: ForgotPasswordRequest,
     db: AsyncIOMotorDatabase = Depends(get_db),
-) -> MessageResponse:
+):
     """
-    Genera un token de recuperación y (en producción) envía un correo.
-    La respuesta es siempre la misma para no revelar si el email existe.
+    Genera un token de recuperación y envía el correo con el enlace.
+    La respuesta es genérica para no revelar si el usuario existe.
+    En desarrollo incluye información de depuración (_dev_reset_url).
     """
-    result = await auth_service.request_password_reset(data.email, db)
-    return MessageResponse(message=result["message"])
+    return await auth_service.request_password_reset(data.email, db)
+
+
+@router.get(
+    "/verify-reset-token",
+    summary="Verificar validez de token de recuperación",
+)
+async def verify_reset_token(
+    token: str,
+    db: AsyncIOMotorDatabase = Depends(get_db),
+):
+    """Verifica si el token para restablecer contraseña es válido y vigente."""
+    return await auth_service.verify_password_reset_token(token, db)
 
 
 @router.post(
