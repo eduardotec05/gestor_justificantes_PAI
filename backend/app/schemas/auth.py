@@ -48,6 +48,18 @@ class RegisterRequest(BaseModel):
     carrera: Optional[str] = Field(default=None, max_length=100, examples=["Ingeniería en Sistemas"])
     zona_horaria: Optional[str] = Field(default=None, examples=["America/Mexico_City"])
 
+    @field_validator("email")
+    @classmethod
+    def validate_institutional_email(cls, v: EmailStr) -> EmailStr:
+        email_str = str(v).strip().lower()
+        domain = email_str.split("@")[-1] if "@" in email_str else ""
+        allowed_domains = {"alumnos.udg.mx", "cualtos.udg.mx", "academicos.udg.mx", "udg.mx"}
+        if domain not in allowed_domains and not domain.endswith(".udg.mx"):
+            raise ValueError(
+                "El correo debe ser institucional UdeG (ej. usuario@alumnos.udg.mx o @cualtos.udg.mx)."
+            )
+        return v
+
     @field_validator("password")
     @classmethod
     def password_strength(cls, v: str) -> str:
@@ -78,9 +90,9 @@ class ResendVerificationRequest(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    """Solicita el envío de un token de recuperación de contraseña."""
+    """Solicita el envío de un token de recuperación de contraseña (correo o código)."""
 
-    email: EmailStr
+    email: str = Field(..., min_length=3, max_length=120, examples=["alumno@alumnos.udg.mx", "220877073"])
 
 
 class ResetPasswordRequest(BaseModel):

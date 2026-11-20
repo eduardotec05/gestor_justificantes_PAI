@@ -309,7 +309,7 @@ async def main():
 
     # 2.5 Prueba de Rate Limiting Anti-Fuerza Bruta en /auth/login (al final para verificar que bloquea con 429)
     rl_statuses = []
-    for _ in range(20):
+    for _ in range(65):
         st, _, _ = http_request(
             "POST",
             f"{API_URL}/auth/login",

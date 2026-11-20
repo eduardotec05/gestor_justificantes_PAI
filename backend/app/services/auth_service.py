@@ -306,7 +306,7 @@ async def initiate_registration(data: RegisterRequest, db: AsyncIOMotorDatabase)
         message="Hemos enviado un código de verificación de 6 dígitos a tu correo electrónico.",
         email=data.email,
         requires_verification=True,
-        dev_code=code if (not sent and settings.app_env == "development") else None,
+        dev_code=code if (not sent and (settings.app_env == "development" or not settings.smtp_host)) else None,
     )
 
 
@@ -397,7 +397,7 @@ async def resend_verification_code(email: str, db: AsyncIOMotorDatabase) -> Regi
         message="Hemos reenviado un nuevo código de verificación a tu correo electrónico.",
         email=email,
         requires_verification=True,
-        dev_code=code if (not sent and settings.app_env == "development") else None,
+        dev_code=code if (not sent and (settings.app_env == "development" or not settings.smtp_host)) else None,
     )
 
 
@@ -600,15 +600,16 @@ async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
     base_path = settings.public_base_path.rstrip("/")
     reset_url = f"{base_url}{base_path}/reset-password?token={token}"
 
+    sent = False
     try:
-        await send_password_reset_email(dest_email, nombre_usuario, reset_url)
+        sent = await send_password_reset_email(dest_email, nombre_usuario, reset_url)
     except Exception as exc:
         print(f"[AUTH ERROR] Error enviando correo de recuperación: {exc}")
 
     response = {
         "message": "Si la cuenta existe, recibirás un enlace de recuperación en tu correo institucional.",
     }
-    if settings.app_env == "development":
+    if not sent and (settings.app_env == "development" or not settings.smtp_host):
         response["_dev_token"] = token
         response["_dev_reset_url"] = reset_url
     return response

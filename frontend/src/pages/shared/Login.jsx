@@ -73,9 +73,12 @@ export default function Login() {
                 <img src={logoSIJAF} alt="SIJAF Logo" className="h-[80px] md:h-[100px] object-contain mix-blend-multiply" />
               </div>
 
-              <h1 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight" style={{ color: 'var(--rose-900)' }}>
+              <h1 className="text-2xl md:text-3xl font-extrabold mb-1 tracking-tight" style={{ color: 'var(--rose-900)' }}>
                 {getGreeting()}
               </h1>
+              <p className="text-xs sm:text-sm text-gray-500 font-medium">
+                Ingresa con tus credenciales institucionales
+              </p>
               
               {error && (
                 <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm font-semibold border border-red-200">
@@ -88,10 +91,10 @@ export default function Login() {
           <div className="px-8 pb-8 pt-2">
             <form onSubmit={handleLogin} className="space-y-5">
 
-              {/* Input */}
+              {/* Input Identificador */}
               <div className="space-y-1.5">
                 <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
-                  Código de estudiante
+                  Código institucional o correo
                 </label>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -101,13 +104,14 @@ export default function Login() {
                     type="text"
                     value={codigo}
                     onChange={(e) => setCodigo(e.target.value)}
+                    autoComplete="username"
                     className="w-full pl-11 pr-4 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
                     style={{
                       backgroundColor: 'rgba(223, 217, 216, 0.4)',
                       borderColor: 'transparent',
                       color: 'var(--rose-900)'
                     }}
-                    placeholder="Código de estudiante"
+                    placeholder="Código o correo UdeG"
                     onFocus={(e) => { e.target.style.borderColor = 'var(--rose-400)'; e.target.style.backgroundColor = 'white'; }}
                     onBlur={(e) => { e.target.style.borderColor = 'transparent'; e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)'; }}
                     required
@@ -133,6 +137,7 @@ export default function Login() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
                     className="w-full pl-11 pr-11 py-3.5 rounded-xl border-2 outline-none transition-all duration-300"
                     style={{
                       backgroundColor: 'rgba(223, 217, 216, 0.4)',

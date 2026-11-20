@@ -13,3 +13,10 @@
 __pycache__/
 *.py[cod]
 node_modules/
+
+# Antigravity & AI rules (Local only - do not commit)
+GEMINI.md
+AGENTS.md
+.agents/
+.agent/
+.gemini/

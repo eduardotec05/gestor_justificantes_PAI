@@ -63,22 +63,34 @@ async def _send_email(
 async def send_verification_email(to_email: str, nombre: str, code: str) -> bool:
     """Envía el código de verificación de 6 dígitos al correo del usuario."""
     safe_nombre = escape(nombre)
-    subject = "SIJAF — Código de verificación de cuenta"
+    subject = "SIJAF — Código de verificación institucional"
     body_text = (
         f"Hola {nombre},\n\n"
         f"Tu código de verificación para crear tu cuenta en SIJAF es: {code}\n\n"
         "Este código expira en 15 minutos.\n"
-        "Si no solicitaste este registro, puedes ignorar este correo.\n"
+        "Si no solicitaste este registro en SIJAF (CUAltos / UdeG), puedes ignorar este correo.\n"
     )
     body_html = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
-      <h2 style="color: #881337; margin-top: 0;">Verificación de cuenta SIJAF</h2>
-      <p>Hola <strong>{safe_nombre}</strong>,</p>
-      <p>Ingresa el siguiente código de 6 dígitos para completar tu registro:</p>
-      <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0;">
-        <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #881337;">{code}</span>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 32px 24px; background-color: #F4F6F8;">
+      <div style="background-color: #FFFFFF; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #E2E8F0;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h1 style="color: #CD5700; font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">SIJAF</h1>
+          <p style="color: #64748B; font-size: 13px; margin: 4px 0 0 0;">Centro Universitario de los Altos · Universidad de Guadalajara</p>
+        </div>
+        <h2 style="color: #1E293B; font-size: 18px; font-weight: 700; margin-top: 0;">Verificación de correo institucional</h2>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">Hola <strong>{safe_nombre}</strong>,</p>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">Ingresa el siguiente código de 6 dígitos para validar tu cuenta institucional y completar tu registro:</p>
+        <div style="background-color: #FFF7ED; border: 2px dashed #F1A46A; border-radius: 14px; padding: 20px; text-align: center; margin: 24px 0;">
+          <span style="font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #CD5700; font-family: monospace;">{code}</span>
+        </div>
+        <p style="color: #64748B; font-size: 13px; line-height: 1.5; margin-bottom: 0;">
+          ⏱️ Este código expira en <strong>15 minutos</strong>.<br/>
+          Si no iniciaste este proceso de registro, puedes desestimar este mensaje de forma segura.
+        </p>
       </div>
-      <p style="color: #6b7280; font-size: 13px;">Este código expira en 15 minutos. Si no solicitaste este registro, ignora este mensaje.</p>
+      <div style="text-align: center; margin-top: 20px; color: #94A3B8; font-size: 12px;">
+        © Sistema Interno de Justificación Automatizado de Faltas · CUAltos UdeG
+      </div>
     </div>
     """
     return await _send_email(
@@ -200,27 +212,36 @@ async def send_decision_to_student_email(
 async def send_password_reset_email(to_email: str, nombre: str, reset_url: str) -> bool:
     """Envía el correo con el enlace seguro para restablecer contraseña."""
     safe_nombre = escape(nombre)
-    subject = "SIJAF — Recuperación de contraseña"
+    subject = "SIJAF — Recuperación de contraseña institucional"
     body_text = (
         f"Hola {nombre},\n\n"
-        "Hemos recibido una solicitud para restablecer tu contraseña en el Sistema Interno de Justificación Automatizado de Faltas (SIJAF).\n\n"
+        "Hemos recibido una solicitud para restablecer tu contraseña en el Sistema Interno de Justificación Automatizado de Faltas (SIJAF - CUAltos UdeG).\n\n"
         f"Haz clic en el siguiente enlace para crear una nueva contraseña:\n{reset_url}\n\n"
         "Este enlace es válido por 2 horas y solo puede utilizarse una vez.\n"
         "Si tú no solicitaste este cambio, puedes ignorar este correo; tu cuenta permanecerá segura.\n"
     )
     body_html = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #eee; border-radius: 12px;">
-      <h2 style="color: #881337; margin-top: 0;">Recuperación de contraseña SIJAF</h2>
-      <p>Hola <strong>{safe_nombre}</strong>,</p>
-      <p>Hemos recibido una solicitud para restablecer la contraseña de tu cuenta institucional en SIJAF.</p>
-      <div style="text-align: center; margin: 28px 0;">
-        <a href="{reset_url}" style="background-color: #881337; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px; display: inline-block;">
-          Restablecer mi contraseña
-        </a>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 32px 24px; background-color: #F4F6F8;">
+      <div style="background-color: #FFFFFF; border-radius: 16px; padding: 32px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); border: 1px solid #E2E8F0;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h1 style="color: #CD5700; font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -0.5px;">SIJAF</h1>
+          <p style="color: #64748B; font-size: 13px; margin: 4px 0 0 0;">Centro Universitario de los Altos · Universidad de Guadalajara</p>
+        </div>
+        <h2 style="color: #1E293B; font-size: 18px; font-weight: 700; margin-top: 0;">Recuperación de contraseña</h2>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">Hola <strong>{safe_nombre}</strong>,</p>
+        <p style="color: #334155; font-size: 14px; line-height: 1.6;">Hemos recibido una solicitud para restablecer la contraseña de tu cuenta institucional en SIJAF. Haz clic en el siguiente botón para continuar:</p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="{reset_url}" style="background-color: #CD5700; color: #FFFFFF; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(205, 87, 0, 0.2);">
+            Restablecer mi contraseña
+          </a>
+        </div>
+        <p style="color: #64748B; font-size: 12px; line-height: 1.5;">O copia y pega el siguiente enlace seguro en tu navegador:<br><a href="{reset_url}" style="color: #CD5700; word-break: break-all; font-weight: 600;">{reset_url}</a></p>
+        <hr style="border: none; border-top: 1px solid #E2E8F0; margin: 24px 0;" />
+        <p style="color: #94A3B8; font-size: 12px; margin-bottom: 0;">⏱️ Este enlace expira en <strong>2 horas</strong> y solo puede utilizarse una vez. Si no solicitaste este cambio, puedes desestimar este mensaje de forma segura.</p>
       </div>
-      <p style="color: #4b5563; font-size: 13px; line-height: 1.5;">O copia y pega el siguiente enlace en tu navegador:<br><a href="{reset_url}" style="color: #881337; word-break: break-all;">{reset_url}</a></p>
-      <hr style="border: none; border-top: 1px solid #f3f4f6; margin: 24px 0;" />
-      <p style="color: #9ca3af; font-size: 12px;">Este enlace expira en 2 horas y solo puede utilizarse una vez. Si no solicitaste este restablecimiento, desestima este mensaje.</p>
+      <div style="text-align: center; margin-top: 20px; color: #94A3B8; font-size: 12px;">
+        © Sistema Interno de Justificación Automatizado de Faltas · CUAltos UdeG
+      </div>
     </div>
     """
     return await _send_email(

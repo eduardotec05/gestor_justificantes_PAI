@@ -186,8 +186,8 @@ export default function ResetPassword() {
                 )}
 
                 {/* Nueva contraseña */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
                     Nueva contraseña
                   </label>
                   <div className="relative group">
@@ -198,20 +198,31 @@ export default function ResetPassword() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-3 rounded-xl border-2 outline-none text-sm transition-all duration-300"
+                      className="w-full pl-10 pr-10 py-3.5 rounded-xl border-2 outline-none text-sm transition-all duration-300"
                       style={{
                         backgroundColor: 'rgba(223, 217, 216, 0.4)',
                         borderColor: 'transparent',
                         color: 'var(--rose-900)',
                       }}
                       placeholder="Mínimo 8 caracteres"
+                      onFocus={(e) => {
+                        e.target.style.borderColor = 'var(--rose-400)';
+                        e.target.style.backgroundColor = 'white';
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor = 'transparent';
+                        e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)';
+                      }}
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                      className="absolute inset-y-0 right-0 pr-3.5 flex items-center cursor-pointer transition-opacity"
                       style={{ color: 'var(--rose-700)', opacity: 0.7 }}
+                      onMouseOver={(e) => e.currentTarget.style.opacity = 1}
+                      onMouseOut={(e) => e.currentTarget.style.opacity = 0.7}
+                      tabIndex={-1}
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
@@ -219,8 +230,8 @@ export default function ResetPassword() {
                 </div>
 
                 {/* Confirmar contraseña */}
-                <div className="space-y-1">
-                  <label className="text-xs font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-bold block ml-1" style={{ color: 'var(--rose-900)' }}>
                     Confirmar nueva contraseña
                   </label>
                   <div className="relative group">
@@ -231,13 +242,21 @@ export default function ResetPassword() {
                       type={showPassword ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border-2 outline-none text-sm transition-all duration-300"
+                      className="w-full pl-10 pr-4 py-3.5 rounded-xl border-2 outline-none text-sm transition-all duration-300"
                       style={{
                         backgroundColor: 'rgba(223, 217, 216, 0.4)',
                         borderColor: 'transparent',
                         color: 'var(--rose-900)',
                       }}
                       placeholder="Repite tu nueva contraseña"
+                      onFocus={(e) => {
+                        e.target.style.borderColor = 'var(--rose-400)';
+                        e.target.style.backgroundColor = 'white';
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor = 'transparent';
+                        e.target.style.backgroundColor = 'rgba(223, 217, 216, 0.4)';
+                      }}
                       required
                     />
                   </div>
