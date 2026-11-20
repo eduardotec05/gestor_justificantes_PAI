@@ -192,6 +192,12 @@ async def upload_evidencia(
     # Validar que la solicitud exista y le pertenezca al estudiante
     from bson import ObjectId
     import hashlib
+    import uuid
+    import re
+    from app.core.config import settings
+
+    if not ObjectId.is_valid(solicitud_id):
+        raise HTTPException(status_code=400, detail="ID de solicitud inválido.")
 
     sol_doc = await db.solicitudes.find_one({"_id": ObjectId(solicitud_id)})
     if not sol_doc:
@@ -201,6 +207,16 @@ async def upload_evidencia(
     if str(owner_id) != current_user.id:
         raise HTTPException(status_code=403, detail="Esta solicitud no te pertenece.")
 
+    allowed_mimes = {"application/pdf", "image/png", "image/jpeg"}
+    allowed_exts = {".pdf", ".png", ".jpg", ".jpeg"}
+    orig_name = os.path.basename(file.filename or "evidencia.pdf")
+    ext = os.path.splitext(orig_name)[1].lower()
+    if file.content_type not in allowed_mimes or ext not in allowed_exts:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Formato de archivo no permitido. Solo se aceptan PDF, PNG o JPG.",
+        )
+
     content_bytes = await file.read()
     max_bytes = 5 * 1024 * 1024  # 5 MB
     if len(content_bytes) > max_bytes:
@@ -209,10 +225,21 @@ async def upload_evidencia(
             detail="El archivo supera el tamaño máximo permitido de 5 MB.",
         )
 
-    # Guardar archivo físicamente
-    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    orig_name = file.filename or "evidencia.pdf"
-    safe_filename = f"{solicitud_id}_{timestamp}_{orig_name.replace(' ', '_')}"
+    # Validar magic bytes (PDF / PNG / JPEG)
+    is_valid_signature = (
+        content_bytes.startswith(b"%PDF-")
+        or content_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+        or content_bytes.startswith(b"\xff\xd8\xff")
+    )
+    if not is_valid_signature:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El contenido binario del archivo no coincide con un PDF o imagen válida.",
+        )
+
+    # Sanitizar nombre de archivo con UUID v4 (evita Path Traversal)
+    clean_base = re.sub(r"[^a-zA-Z0-9._-]", "_", orig_name)[:80]
+    safe_filename = f"{solicitud_id}_{uuid.uuid4().hex[:12]}_{clean_base}"
     filepath = os.path.join("uploads", "evidencias", safe_filename)
 
     with open(filepath, "wb") as buffer:
@@ -220,8 +247,9 @@ async def upload_evidencia(
 
     sha256_hash = hashlib.sha256(content_bytes).hexdigest()
     now = datetime.now(timezone.utc)
-    mime_type = file.content_type if file.content_type in ("application/pdf", "image/png", "image/jpeg") else "application/pdf"
-    ruta_rel = f"/uploads/evidencias/{safe_filename}"
+    mime_type = file.content_type
+    base_prefix = settings.public_base_path.rstrip("/")
+    ruta_rel = f"{base_prefix}/uploads/evidencias/{safe_filename}"
 
     # Actualizar la solicitud en la base de datos (compatible con $jsonSchema de sijaf y API actual)
     nueva_evidencia = {

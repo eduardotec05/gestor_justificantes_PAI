@@ -6,18 +6,18 @@ import SidebarStudent from '../../components/SidebarStudent';
 import { Mail, Hash, GraduationCap, Globe, CircleUserRound, Camera, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import api from '../../api/axios';
+import api, { resolveAssetUrl } from '../../api/axios';
 
 export default function UserProfileView() {
     const { user, updateUser } = useAuth();
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
     const [uploading, setUploading] = useState(false);
-    const [profileImage, setProfileImage] = useState(user?.foto_perfil || null);
+    const [profileImage, setProfileImage] = useState(user?.foto_perfil ? resolveAssetUrl(user.foto_perfil) : null);
 
     // Sincronizar si el user cambia (ej. al refrescar el token)
     useEffect(() => {
-        setProfileImage(user?.foto_perfil || null);
+        setProfileImage(user?.foto_perfil ? resolveAssetUrl(user.foto_perfil) : null);
     }, [user?.foto_perfil]);
 
     const handleImageChange = async (e) => {
@@ -36,7 +36,7 @@ export default function UserProfileView() {
             });
             const updatedUser = response.data;
             updateUser({ foto_perfil: updatedUser.foto_perfil });
-            setProfileImage(updatedUser.foto_perfil);
+            setProfileImage(resolveAssetUrl(updatedUser.foto_perfil));
             window.dispatchEvent(new CustomEvent('profileImageChanged', {
                 detail: { url: updatedUser.foto_perfil }
             }));

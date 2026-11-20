@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     # MongoDB
     mongo_uri: str = "mongodb://localhost:27017"
     mongo_db_name: str = "GestionJustificantes"
+    mongo_max_pool_size: int = 100
+    mongo_min_pool_size: int = 10
 
     # JWT
     secret_key: str = "CAMBIA_ESTA_CLAVE"
@@ -22,6 +24,12 @@ class Settings(BaseSettings):
     app_env: str = "development"
     cors_origins: str = "http://localhost:5173"
     frontend_url: str = "http://localhost:5173"
+    public_base_path: str = ""  # Ej. "/sijaf" cuando se despliega en https://apps.cualtos.udg.mx/sijaf
+
+    # Rate Limiting
+    rate_limit_enabled: bool = True
+    rate_limit_login_per_minute: int = 15
+    rate_limit_api_per_minute: int = 600
 
     # SMTP (opcional; si no se configura, los códigos se muestran en consola en desarrollo)
     smtp_host: str = ""

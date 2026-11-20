@@ -13,6 +13,7 @@ from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from bson import ObjectId
 
+from app.core.config import settings
 from app.schemas.auth import UsuarioPublico
 from app.models.solicitud import SolicitudInDB, HistorialEstado
 from app.schemas.solicitud import (
@@ -191,12 +192,13 @@ async def get_solicitudes_by_estudiante(
             {"_id": 1, "foto_perfil": 1, "carrera": 1, "codigo_estudiante": 1, "perfil_alumno": 1}
         ).to_list(length=None)
         user_map = {u["_id"]: u for u in usuarios}
+        base_prefix = settings.public_base_path.rstrip("/")
         for sol in solicitudes:
             est_id = sol.get("estudiante_id") or (sol.get("alumno") or {}).get("id_usuario")
             u = user_map.get(est_id)
             if u:
                 if u.get("foto_perfil"):
-                    sol["foto_perfil"] = f"http://localhost:8000/uploads/avatars/{u['foto_perfil']}"
+                    sol["foto_perfil"] = f"{base_prefix}/uploads/avatars/{u['foto_perfil']}"
                 pa = u.get("perfil_alumno") or {}
                 sol["carrera"] = u.get("carrera") or pa.get("nombre_carrera") or pa.get("clave_carrera")
                 sol["codigo_estudiante"] = u.get("codigo_estudiante") or pa.get("codigo_estudiante")
@@ -208,7 +210,7 @@ async def get_todas_solicitudes(db: AsyncIOMotorDatabase, carrera: Optional[str]
     """Obtiene todas las solicitudes (para el coordinador). Filtra por carrera si se especifica."""
     query = {}
     if carrera:
-        # Encontrar todos los usuarios de la carrera
+        # Filtrar directamente por índice de carrera en solicitudes y fallback por usuarios
         cursor_users = db.usuarios.find(
             {
                 "$or": [
@@ -219,15 +221,18 @@ async def get_todas_solicitudes(db: AsyncIOMotorDatabase, carrera: Optional[str]
             },
             {"_id": 1}
         )
-        users = await cursor_users.to_list(length=None)
+        users = await cursor_users.to_list(length=5000)
         user_ids = [u["_id"] for u in users]
-        # Si no hay usuarios en esa carrera, no habrá solicitudes
-        if not user_ids:
-            return []
-        query["$or"] = [
-            {"estudiante_id": {"$in": user_ids}},
-            {"alumno.id_usuario": {"$in": user_ids}},
+        or_clauses = [
+            {"carrera": carrera},
+            {"alumno.clave_carrera": carrera},
         ]
+        if user_ids:
+            or_clauses.extend([
+                {"estudiante_id": {"$in": user_ids}},
+                {"alumno.id_usuario": {"$in": user_ids}},
+            ])
+        query["$or"] = or_clauses
 
     cursor = db.solicitudes.find(query).sort("fecha_inicio", -1)
     solicitudes = await cursor.to_list(length=500)
@@ -244,12 +249,13 @@ async def get_todas_solicitudes(db: AsyncIOMotorDatabase, carrera: Optional[str]
             {"_id": 1, "foto_perfil": 1, "carrera": 1, "codigo_estudiante": 1, "perfil_alumno": 1}
         ).to_list(length=None)
         user_map = {u["_id"]: u for u in usuarios}
+        base_prefix = settings.public_base_path.rstrip("/")
         for sol in solicitudes:
             est_id = sol.get("estudiante_id") or (sol.get("alumno") or {}).get("id_usuario")
             u = user_map.get(est_id)
             if u:
                 if u.get("foto_perfil"):
-                    sol["foto_perfil"] = f"http://localhost:8000/uploads/avatars/{u['foto_perfil']}"
+                    sol["foto_perfil"] = f"{base_prefix}/uploads/avatars/{u['foto_perfil']}"
                 pa = u.get("perfil_alumno") or {}
                 sol["carrera"] = u.get("carrera") or pa.get("nombre_carrera") or pa.get("clave_carrera")
                 sol["codigo_estudiante"] = u.get("codigo_estudiante") or pa.get("codigo_estudiante")
@@ -317,7 +323,8 @@ async def update_solicitud_estado(
             periodo = sol_doc.get("periodo_falta") or {}
             
             try:
-                generar_pdf_justificante(
+                await asyncio.to_thread(
+                    generar_pdf_justificante,
                     folio=folio_val,
                     nombre_estudiante=sol_doc.get("nombre_estudiante") or (sol_doc.get("alumno") or {}).get("nombre_completo", "Estudiante"),
                     codigo_estudiante=estudiante.get("codigo_estudiante") or pa.get("codigo_estudiante", "N/A"),
@@ -326,15 +333,15 @@ async def update_solicitud_estado(
                     fecha_inicio=sol_doc.get("fecha_inicio") or periodo.get("fecha_inicio"),
                     fecha_fin=sol_doc.get("fecha_fin") or periodo.get("fecha_fin"),
                     nombre_coordinador=nombre_coord,
-                    output_path=output_path
+                    output_path=output_path,
                 )
-                
+                base_prefix = settings.public_base_path.rstrip("/")
                 update_data["archivo_generado"] = {
-                    "ruta_archivo": f"/{output_path}",
+                    "ruta_archivo": f"{base_prefix}/{output_path}",
                     "fecha_generado": now
                 }
             except Exception as e:
-                print(f"Error generando PDF: {e}")
+                logger.error("Error generando PDF: %s", e)
 
     result = await db.solicitudes.find_one_and_update(
         {"_id": ObjectId(solicitud_id)},

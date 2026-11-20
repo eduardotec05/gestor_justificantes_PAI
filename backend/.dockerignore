@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.git
+.DS_Store
+uploads/evidencias/*
+uploads/avatars/*
+uploads/justificantes/*
+test_justificante.pdf

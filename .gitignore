@@ -1,0 +1,15 @@
+# Environment files
+.env
+.env.local
+.env.production
+!.env.production.example
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python / Node
+__pycache__/
+*.py[cod]
+node_modules/

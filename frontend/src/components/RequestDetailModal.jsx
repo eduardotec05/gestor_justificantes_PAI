@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, Tag, FileText, Download, X, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
 import { formatDate } from '../utils/dateFormatter';
+import { resolveAssetUrl } from '../api/axios';
 
 export const getStatusStyle = (estado) => {
     switch (estado) {
@@ -105,7 +106,7 @@ export default function RequestDetailModal({ isOpen, isClosing, request, onClose
                                     </div>
                                 </div>
                                 <a
-                                    href={`http://127.0.0.1:8000${request.evidencias[0].ruta_imagen}`}
+                                    href={resolveAssetUrl(request.evidencias[0].ruta_imagen)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="p-2 sm:px-4 sm:py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-700 hover:text-[var(--rose-700)] hover:bg-white transition-all flex items-center gap-2 shadow-sm font-semibold text-sm"
@@ -158,7 +159,7 @@ export default function RequestDetailModal({ isOpen, isClosing, request, onClose
                     </button>
                     {request.estado === 'aprobado' && request.archivo_generado && (
                         <a
-                            href={`http://127.0.0.1:8000${request.archivo_generado.ruta_archivo}`}
+                            href={resolveAssetUrl(request.archivo_generado.ruta_archivo)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-5 py-2.5 rounded-xl bg-[var(--rose-700)] hover:bg-[var(--rose-800)] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-2"

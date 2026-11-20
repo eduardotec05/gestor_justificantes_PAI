@@ -41,9 +41,9 @@ class RegisterRequest(BaseModel):
         examples=["MiPassword123!"],
         description="Mínimo 8 caracteres.",
     )
-    rol: Literal["estudiante", "coordinador", "ALUMNO", "COORDINADOR"] = Field(
+    rol: Literal["estudiante", "ALUMNO"] = Field(
         default="estudiante",
-        description="Los administradores sólo pueden crearse internamente.",
+        description="El registro público está restringido exclusivamente a estudiantes. Los coordinadores y administradores se crean internamente.",
     )
     carrera: Optional[str] = Field(default=None, max_length=100, examples=["Ingeniería en Sistemas"])
     zona_horaria: Optional[str] = Field(default=None, examples=["America/Mexico_City"])
