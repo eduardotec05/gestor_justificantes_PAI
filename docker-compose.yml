@@ -1,0 +1,128 @@
+services:
+  # ─── 1. Base de Datos MongoDB (Red interna privada) ────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: sijaf-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-sijaf_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-SijafMongoSecure2026!}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-GestionJustificantes}
+    volumes:
+      - sijaf_mongo_data:/data/db
+      - sijaf_mongo_config:/data/configdb
+    networks:
+      - sijaf_internal
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  # ─── 2. Backend API (FastAPI + Uvicorn Multi-Worker) ───────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sijaf-backend
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGO_URI: ${MONGO_URI:-mongodb://sijaf_admin:SijafMongoSecure2026!@mongodb:27017/GestionJustificantes?authSource=admin}
+      MONGO_DB_NAME: ${MONGO_DB_NAME:-GestionJustificantes}
+      MONGO_MAX_POOL_SIZE: ${MONGO_MAX_POOL_SIZE:-100}
+      MONGO_MIN_POOL_SIZE: ${MONGO_MIN_POOL_SIZE:-10}
+      SECRET_KEY: ${SECRET_KEY:-b4c9e8f1a2d3c4b5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      APP_ENV: ${APP_ENV:-production}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://apps.cualtos.udg.mx,http://apps.cualtos.udg.mx,http://localhost:8095}
+      FRONTEND_URL: ${FRONTEND_URL:-https://apps.cualtos.udg.mx/sijaf}
+      PUBLIC_BASE_PATH: ${PUBLIC_BASE_PATH:-/sijaf}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-4}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-15}
+      RATE_LIMIT_API_PER_MINUTE: ${RATE_LIMIT_API_PER_MINUTE:-600}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+    volumes:
+      - sijaf_uploads:/app/uploads
+    networks:
+      - sijaf_internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1536M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  # ─── 3. Frontend & Reverse Proxy Gateway (Nginx + React SPA) ───────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/sijaf}
+        VITE_API_URL: ${VITE_API_URL:-/sijaf/api/v1}
+    container_name: sijaf-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8095}:80"
+    networks:
+      - sijaf_internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:80/sijaf/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+networks:
+  sijaf_internal:
+    driver: bridge
+
+volumes:
+  sijaf_mongo_data:
+  sijaf_mongo_config:
+  sijaf_uploads:

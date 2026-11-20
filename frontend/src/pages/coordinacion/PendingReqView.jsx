@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import SidebarCoord from '../../components/SidebarCoord';
 import HeaderCoord from '../../components/HeaderCoord';
 import { Search, Filter, Eye, Clock, FileText, User, Hash, Calendar, X, Download, CheckCircle, XCircle, Paperclip, ExternalLink } from 'lucide-react';
-import api from '../../api/axios';
+import api, { resolveAssetUrl } from '../../api/axios';
 import { formatDate } from '../../utils/dateFormatter';
 
 export default function PendingReqView() {
@@ -171,7 +171,7 @@ export default function PendingReqView() {
                                                 <td className='py-4 px-6'>
                                                     <div className='flex items-center gap-4'>
                                                         {req.foto_perfil ? (
-                                                            <img src={req.foto_perfil} alt="Avatar" className='w-10 h-10 rounded-full object-cover shadow-sm border border-gray-100' />
+                                                            <img src={resolveAssetUrl(req.foto_perfil)} alt="Avatar" className='w-10 h-10 rounded-full object-cover shadow-sm border border-gray-100' />
                                                         ) : (
                                                             <div className='w-10 h-10 rounded-full bg-gradient-to-br from-[var(--rose-400)] to-[var(--rose-700)] flex items-center justify-center text-white font-bold shadow-sm'>
                                                                 {(req.nombre_estudiante || '?').charAt(0)}
@@ -314,7 +314,7 @@ export default function PendingReqView() {
                                         {selectedRequest.evidencias.map((ev, idx) => (
                                             <a
                                                 key={idx}
-                                                href={`http://127.0.0.1:8000${ev.ruta_imagen}`}
+                                                href={resolveAssetUrl(ev.ruta_imagen)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex items-center p-3 bg-gray-50 border border-gray-200 rounded-xl hover:bg-[var(--rose-50)] hover:border-[var(--rose-200)] transition-colors group w-full"

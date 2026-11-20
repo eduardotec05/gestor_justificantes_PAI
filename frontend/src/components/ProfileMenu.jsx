@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { CircleUserRound, User, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { resolveAssetUrl } from '../api/axios';
 
 export default function ProfileMenu() {
     const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -10,7 +11,7 @@ export default function ProfileMenu() {
     const { logout, user } = useAuth();
 
     // Foto de perfil del contexto
-    const avatar = user?.foto_perfil || null;
+    const avatar = user?.foto_perfil ? resolveAssetUrl(user.foto_perfil) : null;
 
     // Cerrar al hacer clic fuera
     useEffect(() => {

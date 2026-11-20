@@ -1,0 +1,101 @@
+name: CI/CD Deploy SIJAF to Production (apps.cualtos)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  # ─── 1. Verificación de Calidad, Seguridad y Compilación ────────────────────
+  quality-and-build:
+    name: Build & Security Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install and verify Backend dependencies & syntax
+        working-directory: ./backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          python -m py_compile main.py seed.py create_all_coords.py
+          find app -name "*.py" -exec python -m py_compile {} +
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install and build Frontend SPA (Subpath /sijaf)
+        working-directory: ./frontend
+        env:
+          VITE_BASE_PATH: /sijaf
+          VITE_API_URL: /sijaf/api/v1
+        run: |
+          npm ci
+          npm run build
+
+      - name: Test Docker Compose Configuration
+        run: |
+          docker compose config -q
+
+  # ─── 2. Despliegue Automático vía SSH a Ubuntu Server (apps.cualtos) ────────
+  deploy-production:
+    name: Deploy to Ubuntu Server (apps.cualtos)
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.1.0
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: ${{ secrets.PROD_SSH_PORT || 22 }}
+          command_timeout: 15m
+          script: |
+            set -e
+            DEPLOY_DIR="${{ secrets.PROD_DEPLOY_PATH || '/opt/sijaf' }}"
+            echo "🚀 Iniciando despliegue de SIJAF en $DEPLOY_DIR..."
+
+            cd "$DEPLOY_DIR"
+
+            echo "📥 Actualizando código desde origin/main..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "🐳 Construyendo y levantando contenedores Docker..."
+            docker compose up -d --build --remove-orphans
+
+            echo "⏳ Esperando healthcheck de servicios..."
+            for i in $(seq 1 30); do
+              if docker compose exec -T backend curl -fsS http://localhost:8000/api/v1/health > /dev/null 2>&1; then
+                echo "✅ Backend saludable!"
+                break
+              fi
+              sleep 2
+            done
+
+            echo "🌱 Asegurando datos base (coordinadores)..."
+            docker compose exec -T backend python create_all_coords.py || true
+
+            echo "🧹 Limpiando imágenes antiguas sin uso..."
+            docker image prune -f
+
+            echo "🎉 Despliegue completado exitosamente en apps.cualtos!"

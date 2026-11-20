@@ -19,10 +19,13 @@ import NotificationsView from './pages/shared/NotificationsView.jsx';
 import VerifyJustificanteView from './pages/shared/VerifyJustificanteView.jsx';
 
 function App() {
+  const rawBase = import.meta.env.VITE_BASE_PATH || '/';
+  const basename = rawBase !== '/' ? rawBase.replace(/\/$/, '') : '/';
+
   return (
     <AuthProvider>
       <NotificationsProvider>
-        <Router>
+        <Router basename={basename}>
           <Routes>
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Login />} />

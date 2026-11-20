@@ -9,6 +9,7 @@ Contiene toda la lógica de negocio para:
 """
 
 from datetime import datetime, timezone, timedelta
+import asyncio
 import secrets
 
 from bson import ObjectId
@@ -46,6 +47,14 @@ def verify_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(plain.encode('utf-8'), hashed.encode('utf-8'))
 
 
+async def hash_password_async(plain: str) -> str:
+    return await asyncio.to_thread(hash_password, plain)
+
+
+async def verify_password_async(plain: str, hashed: str) -> bool:
+    return await asyncio.to_thread(verify_password, plain, hashed)
+
+
 # ─── Helpers internos ─────────────────────────────────────────────────────────
 
 def _to_db_rol(rol: str) -> str:
@@ -75,7 +84,8 @@ def _to_api_rol(rol: str) -> str:
 def _usuario_to_public(doc: dict) -> UsuarioPublico:
     """Convierte un documento MongoDB (formato SIJAF o legacy) a UsuarioPublico."""
     foto = doc.get("foto_perfil")
-    foto_url = f"http://localhost:8000/uploads/avatars/{foto}" if foto else None
+    base_prefix = settings.public_base_path.rstrip("/")
+    foto_url = f"{base_prefix}/uploads/avatars/{foto}" if foto else None
 
     perfil_al = doc.get("perfil_alumno") if isinstance(doc.get("perfil_alumno"), dict) else {}
     perfil_co = doc.get("perfil_coordinador") if isinstance(doc.get("perfil_coordinador"), dict) else {}
@@ -257,6 +267,8 @@ async def initiate_registration(data: RegisterRequest, db: AsyncIOMotorDatabase)
     now = datetime.now(timezone.utc)
     expiracion = now + timedelta(minutes=15)
 
+    hashed_pwd = await hash_password_async(data.password)
+
     await db["verificaciones_registro"].update_one(
         {"email": data.email},
         {
@@ -271,7 +283,7 @@ async def initiate_registration(data: RegisterRequest, db: AsyncIOMotorDatabase)
                     "nombre": data.nombre,
                     "apellidos": data.apellidos,
                     "email": data.email,
-                    "hashed_pwd": hash_password(data.password),
+                    "hashed_pwd": hashed_pwd,
                     "rol": data.rol,
                     "carrera": data.carrera,
                     "zona_horaria": data.zona_horaria,
@@ -390,12 +402,13 @@ async def resend_verification_code(email: str, db: AsyncIOMotorDatabase) -> Regi
 
 async def register_user(data: RegisterRequest, db: AsyncIOMotorDatabase) -> TokenResponse:
     await _validate_unique_registration(data.email, data.codigo_estudiante, db)
+    hashed_pwd = await hash_password_async(data.password)
     return await _create_user_and_tokens(
         codigo_estudiante=data.codigo_estudiante,
         nombre=data.nombre,
         apellidos=data.apellidos,
         email=data.email,
-        hashed_pwd=hash_password(data.password),
+        hashed_pwd=hashed_pwd,
         rol=data.rol,
         carrera=data.carrera,
         zona_horaria=data.zona_horaria,
@@ -429,7 +442,7 @@ async def login_user(data: LoginRequest, db: AsyncIOMotorDatabase) -> TokenRespo
 
     # 2. Verificar contraseña
     stored_hash = doc.get("password") or doc.get("contrasena_hash")
-    if not stored_hash or not verify_password(data.password, stored_hash):
+    if not stored_hash or not await verify_password_async(data.password, stored_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales inválidas.",
@@ -551,12 +564,12 @@ async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
         }
     )
 
-    # TODO: Enviar email real con el token
-    return {
+    response = {
         "message": "Si el correo existe, recibirás un enlace de recuperación.",
-        # Sólo en DEV — quitar en producción:
-        "_dev_token": token,
     }
+    if settings.app_env == "development":
+        response["_dev_token"] = token
+    return response
 
 
 async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDatabase) -> dict:
@@ -576,7 +589,7 @@ async def reset_password(token: str, nueva_password: str, db: AsyncIOMotorDataba
             detail="El token ha expirado. Solicita uno nuevo.",
         )
 
-    hashed = hash_password(nueva_password)
+    hashed = await hash_password_async(nueva_password)
     await col_usuarios.update_one(
         {"_id": record["usuario_id"]},
         {"$set": {"password": hashed, "contrasena_hash": hashed}},

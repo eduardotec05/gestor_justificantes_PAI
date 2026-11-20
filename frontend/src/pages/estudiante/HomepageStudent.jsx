@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PlusCircle, FileText, Calendar, Clock, ChevronRight, Download, CheckCircle, XCircle, BarChart3 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../api/axios';
+import api, { resolveAssetUrl } from '../../api/axios';
 import { formatDate } from '../../utils/dateFormatter';
 import SidebarStudent from '../../components/SidebarStudent';
 import HeaderStudent from '../../components/HeaderStudent';
@@ -229,7 +229,7 @@ export default function HomepageStudent() {
                                                         
                                                         {sol.estado === 'aprobado' && sol.archivo_generado ? (
                                                             <a 
-                                                                href={`http://127.0.0.1:8000${sol.archivo_generado.ruta_archivo}`} 
+                                                                href={resolveAssetUrl(sol.archivo_generado.ruta_archivo)} 
                                                                 target="_blank" 
                                                                 rel="noopener noreferrer"
                                                                 onClick={(e) => e.stopPropagation()}

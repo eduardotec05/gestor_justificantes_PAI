@@ -175,11 +175,34 @@ async def upload_avatar(
     El archivo se guarda en uploads/avatars/ con un nombre único.
     Actualiza el campo foto_perfil en la base de datos.
     """
-    # Validar que sea imagen
-    if not file.content_type or not file.content_type.startswith("image/"):
+    # Validar que sea imagen y formato permitido (prevenir XSS con SVG)
+    allowed_avatar_mimes = {"image/jpeg", "image/png", "image/webp"}
+    allowed_avatar_exts = {".jpg", ".jpeg", ".png", ".webp"}
+    ext = os.path.splitext(file.filename or "avatar")[1].lower() or ".jpg"
+    if file.content_type not in allowed_avatar_mimes or ext not in allowed_avatar_exts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="El archivo debe ser una imagen (jpg, png, webp, etc.).",
+            detail="El archivo debe ser una imagen válida (JPG, PNG o WEBP).",
+        )
+
+    content_bytes = await file.read()
+    max_avatar_bytes = 2 * 1024 * 1024  # 2 MB
+    if len(content_bytes) > max_avatar_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="La imagen de perfil no puede superar los 2 MB.",
+        )
+
+    # Validar magic bytes de imagen
+    is_valid_image = (
+        content_bytes.startswith(b"\xff\xd8\xff")  # JPEG
+        or content_bytes.startswith(b"\x89PNG\r\n\x1a\n")  # PNG
+        or (content_bytes.startswith(b"RIFF") and content_bytes[8:12] == b"WEBP")  # WEBP
+    )
+    if not is_valid_image:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El contenido del archivo no corresponde a una imagen válida.",
         )
 
     # Crear directorio si no existe
@@ -191,18 +214,17 @@ async def upload_avatar(
     from bson import ObjectId
     doc = await col.find_one({"_id": ObjectId(current_user.id)})
     if doc and doc.get("foto_perfil"):
-        old_path = os.path.join(avatars_dir, doc["foto_perfil"])
+        old_path = os.path.join(avatars_dir, os.path.basename(doc["foto_perfil"]))
         if os.path.exists(old_path):
             os.remove(old_path)
 
-    # Generar nombre único para el archivo
-    ext = os.path.splitext(file.filename or "avatar")[1] or ".jpg"
+    # Generar nombre único sanitizado para el archivo
     filename = f"{current_user.id}_{uuid.uuid4().hex[:8]}{ext}"
     file_path = os.path.join(avatars_dir, filename)
 
     # Guardar el archivo
     with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+        buffer.write(content_bytes)
 
     # Actualizar la base de datos
     await col.update_one(
