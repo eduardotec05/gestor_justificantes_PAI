@@ -67,11 +67,12 @@ jobs:
           host: ${{ secrets.PROD_SSH_HOST }}
           username: ${{ secrets.PROD_SSH_USER }}
           key: ${{ secrets.PROD_SSH_KEY }}
+          password: ${{ secrets.PROD_SSH_PASSWORD }}
           port: ${{ secrets.PROD_SSH_PORT || 22 }}
           command_timeout: 15m
           script: |
             set -e
-            DEPLOY_DIR="${{ secrets.PROD_DEPLOY_PATH || '/opt/sijaf' }}"
+            DEPLOY_DIR="${{ secrets.PROD_DEPLOY_PATH || '/home/sftp/sijaf' }}"
             echo "🚀 Iniciando despliegue de SIJAF en $DEPLOY_DIR..."
 
             cd "$DEPLOY_DIR"

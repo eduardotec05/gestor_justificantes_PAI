@@ -5,8 +5,8 @@
 # ══════════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
-DEPLOY_DIR="${1:-/opt/sijaf}"
-REPO_URL="https://github.com/eduardotec05/Gestor_Justificantes_PAI.git"
+DEPLOY_DIR="${1:-/home/sftp/sijaf}"
+REPO_URL="https://github.com/eduardotec05/gestor_justificantes_PAI.git"
 
 echo "============================================================"
 echo " 🛠️  Preparando Ubuntu Server para SIJAF (CUAltos)"
