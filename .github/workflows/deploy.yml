@@ -31,7 +31,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          python -m py_compile main.py seed.py create_all_coords.py
+          python -m py_compile main.py seed.py create_all_coords.py seed_admin.py
           find app -name "*.py" -exec python -m py_compile {} +
 
       - name: Set up Node.js 22
@@ -93,8 +93,9 @@ jobs:
               sleep 2
             done
 
-            echo "🌱 Asegurando datos base (coordinadores)..."
+            echo "🌱 Asegurando datos base (coordinadores y administrador)..."
             docker compose exec -T backend python create_all_coords.py || true
+            docker compose exec -T backend python seed_admin.py || true
 
             echo "🧹 Limpiando imágenes antiguas sin uso..."
             docker image prune -f
