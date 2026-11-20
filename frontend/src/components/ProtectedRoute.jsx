@@ -23,7 +23,9 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     // Redirigir según el rol
     if (user.rol === 'estudiante') {
       return <Navigate to="/home-student" replace />;
-    } else if (user.rol === 'coordinador' || user.rol === 'admin') {
+    } else if (user.rol === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    } else if (user.rol === 'coordinador') {
       return <Navigate to="/home-coord" replace />;
     }
   }

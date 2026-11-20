@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CircleUserRound, User, LogOut } from 'lucide-react';
+import { CircleUserRound, User, LogOut, LayoutDashboard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { resolveAssetUrl } from '../api/axios';
@@ -54,6 +54,18 @@ export default function ProfileMenu() {
             {showProfileMenu && (
                 <div className="absolute top-14 right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 transform origin-top-right animate-dropdown">
                     <div className="p-2">
+                        {user?.rol === 'admin' && (
+                            <div
+                                onClick={() => {
+                                    setShowProfileMenu(false);
+                                    navigate('/admin/dashboard');
+                                }}
+                                className="flex items-center space-x-3 p-3 hover:bg-rose-50 cursor-pointer rounded-xl transition-all duration-200 text-[var(--rose-700)] hover:translate-x-1"
+                            >
+                                <LayoutDashboard size={18} strokeWidth={2} />
+                                <span className="text-sm font-semibold">Panel Admin</span>
+                            </div>
+                        )}
                         <div
                             onClick={() => {
                                 setShowProfileMenu(false);

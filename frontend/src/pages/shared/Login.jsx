@@ -16,6 +16,9 @@ export default function Login() {
 
   // Redirigir automáticamente si ya está logueado
   if (user) {
+    if (user.rol === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
     return <Navigate to={user.rol === 'estudiante' ? '/home-student' : '/home-coord'} replace />;
   }
 
@@ -35,7 +38,9 @@ export default function Login() {
     const result = await login(codigo, password);
     
     if (result.success) {
-      if (result.role === 'estudiante') {
+      if (result.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else if (result.role === 'estudiante') {
         navigate('/home-student');
       } else {
         navigate('/home-coord');
@@ -116,9 +121,9 @@ export default function Login() {
                   <label className="text-sm font-bold block" style={{ color: 'var(--rose-900)' }}>
                     Contraseña
                   </label>
-                  <a href="#" className="text-xs font-bold hover:underline transition-all" style={{ color: 'var(--rose-700)' }}>
+                  <Link to="/forgot-password" className="text-xs font-bold hover:underline transition-all" style={{ color: 'var(--rose-700)' }}>
                     ¿Olvidaste tu contraseña?
-                  </a>
+                  </Link>
                 </div>
                 <div className="relative group">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
