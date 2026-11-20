@@ -6,6 +6,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/shared/Login.jsx';
 import Register from './pages/shared/Register.jsx';
+import ForgotPassword from './pages/shared/ForgotPassword.jsx';
+import ResetPassword from './pages/shared/ResetPassword.jsx';
 import './App.css';
 import PendingReqView from './pages/coordinacion/PendingReqView.jsx';
 import CheckedReqView from './pages/coordinacion/CheckedReqView.jsx';
@@ -17,6 +19,10 @@ import UserProfileView from './pages/shared/UserProfileView.jsx';
 import NewRequestView from './pages/estudiante/NewRequestView.jsx';
 import NotificationsView from './pages/shared/NotificationsView.jsx';
 import VerifyJustificanteView from './pages/shared/VerifyJustificanteView.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdminUsersView from './pages/admin/AdminUsersView.jsx';
+import AdminAuditView from './pages/admin/AdminAuditView.jsx';
+import AdminCoordinatorsView from './pages/admin/AdminCoordinatorsView.jsx';
 
 function App() {
   const rawBase = import.meta.env.VITE_BASE_PATH || '/';
@@ -30,8 +36,16 @@ function App() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verificar/:folio" element={<VerifyJustificanteView />} />
             
+            {/* Rutas de Administrador */}
+            <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/admin/coordinadores" element={<ProtectedRoute allowedRoles={['admin']}><AdminCoordinatorsView /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['admin']}><AdminUsersView /></ProtectedRoute>} />
+            <Route path="/admin/auditoria" element={<ProtectedRoute allowedRoles={['admin']}><AdminAuditView /></ProtectedRoute>} />
+
             {/* Rutas de Coordinador */}
             <Route path="/home-coord" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><HomepageCoord /></ProtectedRoute>} />
             <Route path="/pending-requests" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><PendingReqView /></ProtectedRoute>} />

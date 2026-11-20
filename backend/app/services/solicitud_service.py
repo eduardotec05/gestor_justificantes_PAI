@@ -26,6 +26,7 @@ from app.services.email_service import (
     send_decision_to_student_email,
 )
 from app.services.pdf_service import generar_pdf_justificante
+from app.services.audit_service import log_audit_event
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +118,15 @@ async def create_solicitud(
 
     # Recupera el documento creado para asegurar el ID
     created_doc = await db.solicitudes.find_one({"_id": result.inserted_id})
+
+    # Registrar en bitácora de auditoría
+    log_audit_event(
+        db=db,
+        tipo_evento="SOLICITUD_CREADA",
+        id_usuario=user.id,
+        correo_usuario=user.email,
+        detalles_accion={"folio": folio, "motivo": data.motivo, "carrera": user.carrera}
+    )
 
     # Notificar por correo a los coordinadores de la carrera (y coordinadores generales)
     coord_query: dict = {
@@ -350,6 +360,15 @@ async def update_solicitud_estado(
             "$push": {"historial_estados": nuevo_historial}
         },
         return_document=True
+    )
+
+    # Registrar en bitácora de auditoría
+    folio_val = sol_doc.get("folio") or sol_doc.get("folio_solicitud") or "S/F"
+    log_audit_event(
+        db=db,
+        tipo_evento=f"SOLICITUD_{data.estado.upper()}",
+        id_usuario=coordinador_id,
+        detalles_accion={"folio": folio_val, "solicitud_id": solicitud_id, "comentario": data.comentario}
     )
 
     # Notificar por correo al estudiante cuando el coordinador toma una decisión
