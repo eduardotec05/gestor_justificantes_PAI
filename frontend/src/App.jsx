@@ -39,6 +39,13 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verificar/:folio" element={<VerifyJustificanteView />} />
+
+            {/* Alias de compatibilidad para enlaces con prefijo /sijaf */}
+            <Route path="/sijaf/login" element={<Login />} />
+            <Route path="/sijaf/register" element={<Register />} />
+            <Route path="/sijaf/forgot-password" element={<ForgotPassword />} />
+            <Route path="/sijaf/reset-password" element={<ResetPassword />} />
+            <Route path="/sijaf/verificar/:folio" element={<VerifyJustificanteView />} />
             
             {/* Rutas de Administrador */}
             <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
@@ -60,6 +67,9 @@ function App() {
             {/* Rutas Compartidas */}
             <Route path="/profile" element={<ProtectedRoute><UserProfileView /></ProtectedRoute>} />
             <Route path="/notifications" element={<ProtectedRoute><NotificationsView /></ProtectedRoute>} />
+
+            {/* Ruta comodín de captura para evitar pantallas en blanco */}
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </Router>
       </NotificationsProvider>

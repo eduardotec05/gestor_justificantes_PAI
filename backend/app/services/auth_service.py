@@ -595,10 +595,14 @@ async def request_password_reset(email: str, db: AsyncIOMotorDatabase) -> dict:
         }
     )
 
-    # Construir URL del frontend
+    # Construir URL del frontend asegurando que no se duplique base_path (/sijaf)
     base_url = settings.frontend_url.rstrip("/")
     base_path = settings.public_base_path.rstrip("/")
-    reset_url = f"{base_url}{base_path}/reset-password?token={token}"
+    if base_path and base_url.endswith(base_path):
+        app_url = base_url
+    else:
+        app_url = f"{base_url}{base_path}"
+    reset_url = f"{app_url}/reset-password?token={token}"
 
     sent = False
     try:

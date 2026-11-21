@@ -8,6 +8,7 @@ import asyncio
 import logging
 import smtplib
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 from html import escape
 
 from app.core.config import settings
@@ -16,10 +17,21 @@ logger = logging.getLogger(__name__)
 
 
 def _send_smtp_sync(to_email: str, subject: str, body_text: str, body_html: str) -> None:
+    sender = settings.smtp_from or settings.smtp_user
+    # Extraer dominio para generar un Message-ID estándar RFC 2822
+    domain = "cualtos.udg.mx"
+    if "@" in sender:
+        domain = sender.split("@")[-1].replace(">", "").strip()
+    elif "@" in settings.smtp_user:
+        domain = settings.smtp_user.split("@")[-1].strip()
+
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = settings.smtp_from or settings.smtp_user
+    msg["From"] = sender
     msg["To"] = to_email
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain=domain)
+    msg["X-Mailer"] = "SIJAF-CUAltos-UdeG/2.0"
     msg.set_content(body_text)
     msg.add_alternative(body_html, subtype="html")
 
