@@ -16,6 +16,7 @@ import StudentsReq from './pages/estudiante/StudentsReq.jsx';
 import UserProfileView from './pages/shared/UserProfileView.jsx';
 import NewRequestView from './pages/estudiante/NewRequestView.jsx';
 import NotificationsView from './pages/shared/NotificationsView.jsx';
+import PresentationView from './pages/presentacion/PresentationView.jsx';
 
 function App() {
   return (
@@ -26,6 +27,7 @@ function App() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/presentacion" element={<PresentationView />} />
             
             {/* Rutas de Coordinador */}
             <Route path="/home-coord" element={<ProtectedRoute allowedRoles={['coordinador', 'admin']}><HomepageCoord /></ProtectedRoute>} />

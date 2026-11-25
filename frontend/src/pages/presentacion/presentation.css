@@ -1,0 +1,197 @@
+/* ==========================================================================
+   SIJAF — Apple Minimalist Keynote Deck (Website Palette Edition)
+   Palette synced with Frontend/src/App.css:
+     --rose-900: #1E293B (Slate oscuro)
+     --rose-700: #CD5700 (Leonado UdeG)
+     --rose-400: #F1A46A (Naranja pastel)
+     --rose-100: #E2E8F0 (Slate claro)
+     --bg-main:  #F4F6F8 (Apple off-white canvas)
+     --bg-card:  #FFFFFF (Crisp card surface)
+   ========================================================================== */
+
+:root {
+  --sijaf-slate-900: #1E293B;
+  --sijaf-slate-700: #334155;
+  --sijaf-slate-500: #64748B;
+  --sijaf-slate-200: #E2E8F0;
+  --sijaf-orange: #CD5700;
+  --sijaf-orange-soft: #F1A46A;
+  --sijaf-canvas: #F4F6F8;
+  --sijaf-card: #FFFFFF;
+  --sijaf-emerald: #059669;
+  --sijaf-emerald-bg: #ECFDF5;
+  --sijaf-red: #DC2626;
+  --sijaf-red-bg: #FEF2F2;
+  --sijaf-amber: #D97706;
+  --sijaf-amber-bg: #FFFBEB;
+
+  --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+}
+
+.keynote-root {
+  font-family: var(--font-apple);
+  background-color: var(--sijaf-canvas);
+  color: var(--sijaf-slate-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Soft Ambient Apple Glows (matching Login.jsx) */
+.keynote-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  pointer-events: none;
+  transition: transform 1.4s var(--ease-apple), background-color 1.2s var(--ease-apple), opacity 1.2s var(--ease-apple);
+  will-change: transform;
+}
+
+/* Apple Glass Card */
+.apple-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow:
+    0 1px 2px rgba(30, 41, 59, 0.03),
+    0 12px 32px -12px rgba(30, 41, 59, 0.08);
+  transition:
+    transform 0.4s var(--ease-apple),
+    box-shadow 0.4s var(--ease-apple),
+    border-color 0.35s var(--ease-apple);
+}
+
+.apple-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 10px rgba(30, 41, 59, 0.05),
+    0 20px 44px -14px rgba(30, 41, 59, 0.12);
+  border-color: rgba(205, 87, 0, 0.25);
+}
+
+.apple-card-dark {
+  background: linear-gradient(145deg, #1E293B 0%, #0F172A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px -16px rgba(15, 23, 42, 0.38);
+}
+
+/* Slide Enter Animations */
+@keyframes keynoteSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(36px) scale(0.985);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes keynoteSlideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.985);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes keynoteRevealUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes keynoteBarGrow {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes keynotePulseFlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+}
+
+@keyframes keynoteFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.slide-enter-next {
+  animation: keynoteSlideInRight 0.65s var(--ease-apple) forwards;
+}
+
+.slide-enter-prev {
+  animation: keynoteSlideInLeft 0.65s var(--ease-apple) forwards;
+}
+
+.reveal-up {
+  opacity: 0;
+  animation: keynoteRevealUp 0.65s var(--ease-apple) forwards;
+}
+
+.reveal-d1 { animation-delay: 60ms; }
+.reveal-d2 { animation-delay: 140ms; }
+.reveal-d3 { animation-delay: 220ms; }
+.reveal-d4 { animation-delay: 300ms; }
+.reveal-d5 { animation-delay: 380ms; }
+.reveal-d6 { animation-delay: 460ms; }
+
+.bar-grow {
+  transform-origin: left center;
+  animation: keynoteBarGrow 0.9s var(--ease-apple) forwards;
+}
+
+.pulse-flow {
+  animation: keynotePulseFlow 2.2s ease-in-out infinite;
+}
+
+.float-gentle {
+  animation: keynoteFloat 5s ease-in-out infinite;
+}
+
+/* Text Gradients using Website Colors */
+.text-grad-brand {
+  background: linear-gradient(135deg, #1E293B 0%, #334155 55%, #CD5700 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-grad-orange {
+  background: linear-gradient(135deg, #CD5700 0%, #F1A46A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-grad-emerald {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
