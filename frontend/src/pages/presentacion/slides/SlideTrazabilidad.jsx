@@ -1,52 +1,43 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, GitCommitHorizontal, Calculator } from 'lucide-react';
+import { ArrowRight, CheckCircle2, GitCommitHorizontal, Layers, Users, Wallet } from 'lucide-react';
 import { SlideHeader, SlideFooter } from '../components/SlidePrimitives';
 
-const TRACE_NODES = [
-  { role: 'REQUISITO', code: 'RF-08', sub: 'Emisión Oficio', variant: 'primary' },
-  { role: 'CASO DE USO', code: 'CU-02', sub: 'Generar Oficio', variant: 'neutral' },
-  { role: 'CLASE UML', code: 'CL-08', sub: 'PDFGenerator', variant: 'neutral' },
-  { role: 'TABLA BD', code: 'TB-08', sub: 'justificantes', variant: 'neutral' },
-  { role: 'PANTALLAS', code: 'UI-07 / UI-05', sub: 'Dictamen y Oficio', variant: 'neutral' },
-  { role: 'CASO DE PRUEBA', code: 'TEST-08 (100%)', sub: 'Aprobado', variant: 'success' },
+const FLOW_NODES = [
+  { role: 'NECESIDAD', code: 'Oficio PDF', sub: 'Objetivo', variant: 'primary' },
+  { role: 'DISEÑO', code: 'Pantalla', sub: 'Vista clara', variant: 'neutral' },
+  { role: 'SISTEMA', code: 'Generador', sub: 'Crea el PDF', variant: 'neutral' },
+  { role: 'DATOS', code: 'MongoDB', sub: 'Guarda folio', variant: 'neutral' },
+  { role: 'ENTREGA', code: 'Código QR', sub: 'Listo para usar', variant: 'neutral' },
+  { role: 'PRUEBA', code: '100% OK', sub: 'Verificado', variant: 'success' },
 ];
 
-const ESTIMATION_ROWS = [
+const ESTIMATES = [
   {
+    title: 'TAMAÑO DEL SISTEMA',
+    value: '136',
+    unit: 'puntos',
+    basis: 'Medido según cada función real',
+    range: '109 – 163 puntos',
     accent: '#1E293B',
-    metric: 'Puntos de Función',
-    sub: '136.08 Puntos de Función Ajustados (PFA)',
-    model: '14 Factores de Complejidad (GSC)',
-    modelSub: 'Matriz formal Albrecht v1.0',
-    nominal: '136.08 PFA',
-    nominalTag: 'BASE AJUSTADA',
-    nominalColor: '#1E293B',
-    range: '±20%',
-    rangeSub: '108.86 a 163.30 PFA',
+    icon: Layers,
   },
   {
+    title: 'TRABAJO DE EQUIPO',
+    value: '13.6',
+    unit: 'meses-persona',
+    basis: 'Equivale a ~4.5 meses entre 3',
+    range: '10.9 – 16.3 meses-persona',
     accent: '#CD5700',
-    metric: 'Esfuerzo de desarrollo',
-    sub: '13.61 persona-mes (intervalo de confianza ±20%)',
-    model: 'Productividad: 10 PFA / PM',
-    modelSub: 'Dedicación total del equipo',
-    nominal: '13.61 PM',
-    nominalTag: 'VALOR CENTRAL',
-    nominalColor: '#CD5700',
-    range: '10.89 a 16.33 PM',
-    rangeSub: 'INTERVALO ±20%',
+    icon: Users,
   },
   {
+    title: 'VALOR DEL PROYECTO',
+    value: '$244,944',
+    unit: 'MXN',
+    basis: 'Referencia salarial UdeG',
+    range: '$195,955 – $293,933 MXN',
     accent: '#059669',
-    metric: 'Costo financiero proyectado',
-    sub: '$244,944 MXN (rango paramétrico ±20%)',
-    model: 'Tarifa estándar UdeG / Profesional',
-    modelSub: '160 hrs/mes por desarrollador',
-    nominal: '$244,944 MXN',
-    nominalTag: 'PRESUPUESTO BASE',
-    nominalColor: '#059669',
-    range: '$195,955 a $293,933',
-    rangeSub: 'MXN · RANGO PARAMÉTRICO',
+    icon: Wallet,
   },
 ];
 
@@ -54,29 +45,29 @@ export default function SlideTrazabilidad() {
   const [hoveredNode, setHoveredNode] = useState(null);
 
   return (
-    <div className="w-full h-full flex flex-col justify-between gap-3">
+    <div className="w-full h-full flex flex-col justify-between gap-4">
       <SlideHeader
-        eyebrow="TRAZABILIDAD INTEGRAL Y ESTIMACIÓN FORMAL · DDS §6"
-        title="Trazabilidad 10/10 sin huérfanos y estimación Albrecht de 13.61 persona-mes (±20%)"
+        eyebrow="CALIDAD Y PRESUPUESTO"
+        title="Cada función probada y con costo claro"
       />
 
-      {/* Graphic Resource: Animated 6-Node Vertical Traceability Pipeline */}
-      <div className="apple-card rounded-2xl p-4 reveal-up reveal-d2">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+      {/* Top: Clear End-to-End Quality Chain */}
+      <div className="apple-card rounded-3xl p-5 reveal-up reveal-d2">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
-            <GitCommitHorizontal size={17} className="text-[#CD5700]" />
+            <GitCommitHorizontal size={18} className="text-[#CD5700]" />
             <h3 className="text-sm font-extrabold text-[#1E293B]">
-              Traza Vertical Completa (Ejemplo RF-08)
+              De la idea a la prueba final (Ejemplo: Oficio Digital)
             </h3>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[11px] font-bold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-xs font-bold">
             <CheckCircle2 size={13} />
-            Integridad: Cobertura verificada de 10/10 elementos sin huérfanos ni inconsistencias
+            10 de 10 funciones completas
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-1">
-          {TRACE_NODES.map((node, idx) => {
+        <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
+          {FLOW_NODES.map((node, idx) => {
             const isHighlighted = hoveredNode === idx;
             const baseClass =
               node.variant === 'primary'
@@ -90,33 +81,28 @@ export default function SlideTrazabilidad() {
                 <div
                   onMouseEnter={() => setHoveredNode(idx)}
                   onMouseLeave={() => setHoveredNode(null)}
-                  className={`flex-1 min-w-[118px] rounded-xl px-2.5 py-2.5 text-center border transition-all duration-300 ${baseClass} ${
+                  className={`flex-1 min-w-[110px] rounded-2xl px-3 py-3 text-center border transition-all duration-300 ${baseClass} ${
                     isHighlighted ? 'scale-105 shadow-md' : ''
                   }`}
                 >
                   <div
-                    className={`text-[9px] font-bold tracking-wider uppercase ${
+                    className={`text-[9.5px] font-bold tracking-wider uppercase ${
                       node.variant === 'neutral' ? 'text-[#64748B]' : 'text-white/75'
                     }`}
                   >
                     {node.role}
                   </div>
-                  <div className="font-mono text-xs font-extrabold my-0.5">
-                    {node.code}
-                  </div>
+                  <div className="text-sm font-black my-0.5">{node.code}</div>
                   <div
-                    className={`text-[10.5px] ${
+                    className={`text-[11px] font-medium ${
                       node.variant === 'neutral' ? 'text-[#475569]' : 'text-white/90'
                     }`}
                   >
                     {node.sub}
                   </div>
                 </div>
-                {idx < TRACE_NODES.length - 1 && (
-                  <ArrowRight
-                    size={15}
-                    className="text-[#CD5700] shrink-0 pulse-flow"
-                  />
+                {idx < FLOW_NODES.length - 1 && (
+                  <ArrowRight size={16} className="text-[#CD5700] shrink-0 pulse-flow" />
                 )}
               </React.Fragment>
             );
@@ -124,80 +110,62 @@ export default function SlideTrazabilidad() {
         </div>
       </div>
 
-      {/* Tabla 2: Estimación Metodológica Albrecht 1979 */}
-      <div className="apple-card rounded-2xl overflow-hidden reveal-up reveal-d3 my-auto">
-        <div className="bg-[#1E293B] px-5 py-2.5 text-white grid grid-cols-12 items-center text-[10.5px] font-extrabold tracking-[0.08em] uppercase">
-          <div className="col-span-4 flex items-center gap-2">
-            <Calculator size={13} className="text-[#F1A46A]" />
-            <span>TABLA 2 · ESTIMACIÓN ALBRECHT 1979</span>
-          </div>
-          <div className="col-span-3">MODELO / BASE CÁLCULO</div>
-          <div className="col-span-2 text-right">VALOR NOMINAL</div>
-          <div className="col-span-3 text-right">INTERVALO (±20%)</div>
-        </div>
-
-        <div className="divide-y divide-[#E2E8F0]">
-          {ESTIMATION_ROWS.map((row) => (
+      {/* Bottom: 3 Clear Project Estimation Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto reveal-up reveal-d3">
+        {ESTIMATES.map((est) => {
+          const Icon = est.icon;
+          return (
             <div
-              key={row.metric}
-              className="grid grid-cols-12 items-center px-5 py-3.5 relative hover:bg-[#F8FAFC] transition-colors"
+              key={est.title}
+              className="apple-card rounded-3xl p-5 flex flex-col justify-between relative overflow-hidden"
             >
               <div
-                className="absolute left-0 top-0 bottom-0 w-1.5"
-                style={{ backgroundColor: row.accent }}
+                className="absolute top-0 left-0 right-0 h-1.5"
+                style={{ backgroundColor: est.accent }}
               />
-              <div className="col-span-4 pr-3">
-                <div className="text-[13.5px] font-extrabold text-[#1E293B]">
-                  {row.metric}
+              <div>
+                <div className="flex items-center justify-between mb-3 pt-1">
+                  <span
+                    className="text-[10.5px] font-extrabold tracking-[0.09em] uppercase"
+                    style={{ color: est.accent }}
+                  >
+                    {est.title}
+                  </span>
+                  <Icon size={17} style={{ color: est.accent }} />
                 </div>
-                <div className="text-[11.5px] text-[#64748B]">{row.sub}</div>
+
+                <div className="flex items-baseline gap-1.5 mb-1">
+                  <span
+                    className="text-[clamp(2rem,3.3vw,2.75rem)] font-black tracking-[-0.045em] leading-none"
+                    style={{ color: est.accent }}
+                  >
+                    {est.value}
+                  </span>
+                  <span className="text-xs font-bold text-[#64748B]">{est.unit}</span>
+                </div>
+
+                <div className="text-xs font-medium text-[#64748B] mb-4">{est.basis}</div>
               </div>
 
-              <div className="col-span-3 pr-2">
-                <div className="text-[12.5px] font-semibold text-[#334155]">
-                  {row.model}
+              <div className="pt-3 border-t border-[#E2E8F0]">
+                <div className="flex items-center justify-between text-[11px] mb-1.5">
+                  <span className="font-bold text-[#64748B]">Margen ±20%</span>
+                  <span className="font-bold text-[#1E293B]">{est.range}</span>
                 </div>
-                <div className="text-[11px] italic text-[#64748B]">
-                  {row.modelSub}
-                </div>
-              </div>
-
-              <div className="col-span-2 text-right">
-                <div
-                  className="font-mono text-base font-black leading-tight"
-                  style={{ color: row.nominalColor }}
-                >
-                  {row.nominal}
-                </div>
-                <div className="text-[9.5px] font-bold tracking-wider uppercase text-[#64748B]">
-                  {row.nominalTag}
-                </div>
-              </div>
-
-              <div className="col-span-3 text-right pl-2">
-                <div className="font-mono text-xs font-extrabold text-[#1E293B]">
-                  {row.range}
-                </div>
-                <div className="text-[10px] font-mono text-[#CD5700] font-semibold">
-                  {row.rangeSub}
-                </div>
-                {/* Visual confidence range bar */}
-                <div className="mt-1.5 ml-auto w-28 h-1.5 rounded-full bg-[#E2E8F0] relative overflow-hidden">
+                <div className="h-2 rounded-full bg-[#E2E8F0] relative overflow-hidden">
                   <div
                     className="absolute top-0 bottom-0 left-[15%] right-[15%] rounded-full"
-                    style={{ backgroundColor: row.accent, opacity: 0.75 }}
+                    style={{ backgroundColor: est.accent, opacity: 0.8 }}
                   />
-                  <div
-                    className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-white"
-                  />
+                  <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-white" />
                 </div>
               </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
 
-      <SlideFooter caption="Tabla 2. Traza RF-08 y estimación Albrecht. Fuente: Matriz P07 v1.0 y CodeWizards_SIJAF_Estimacion_v1.0." />
+      <SlideFooter note="Estimación formal de tiempo y presupuesto" />
     </div>
   );
 }

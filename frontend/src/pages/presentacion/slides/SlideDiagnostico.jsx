@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Clock, TrendingDown, AlertTriangle, Scale, FileWarning, CheckCircle2 } from 'lucide-react';
+import { Users, Clock, TrendingDown, AlertTriangle, Timer, FileWarning, Scale } from 'lucide-react';
 import { SlideHeader, SlideFooter } from '../components/SlidePrimitives';
 import { useCountUp } from '../hooks/useCountUp';
 
@@ -9,193 +9,149 @@ export default function SlideDiagnostico() {
   const reduccion = useCountUp(70, 950);
 
   return (
-    <div className="w-full h-full flex flex-col justify-between gap-3">
+    <div className="w-full h-full flex flex-col justify-between gap-4">
       <SlideHeader
-        eyebrow="DIAGNÓSTICO OPERATIVO Y PROBLEMÁTICA · RGEPA ART. 54"
-        title="El trámite en papel expone a 4,500 alumnos de CUAltos a perder su plazo legal de 5 días"
+        eyebrow="EL PROBLEMA HOY"
+        title="El trámite en papel llega demasiado tarde"
       />
 
-      {/* Top 3 KPI Bento Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 reveal-up reveal-d2">
-        <div className="apple-card rounded-2xl p-4 relative overflow-hidden">
+      {/* 3 Monumental KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 reveal-up reveal-d2">
+        <div className="apple-card rounded-3xl p-5 relative overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#1E293B]" />
-          <div className="flex items-center justify-between mb-1 pl-2">
-            <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[#CD5700]">
-              POBLACIÓN AFECTADA
+          <div className="flex items-center justify-between pl-2 mb-2">
+            <span className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#64748B]">
+              COMUNIDAD CUALTOS
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#1E293B]/8 text-[#1E293B] flex items-center justify-center">
-              <Users size={16} />
-            </div>
+            <Users size={18} className="text-[#1E293B]" />
           </div>
-          <div className="pl-2 text-[clamp(2rem,3.4vw,2.75rem)] font-black tracking-[-0.04em] text-[#1E293B] tabular-nums leading-none my-1">
+          <div className="pl-2 text-[clamp(2.6rem,4.4vw,3.6rem)] font-black tracking-[-0.045em] text-[#1E293B] tabular-nums leading-none">
             {alumnos.toLocaleString('es-MX')}
           </div>
-          <p className="pl-2 text-xs text-[#64748B] font-medium">
-            Alumnos distribuidos en 15 carreras de CUAltos
+          <p className="pl-2 text-sm font-medium text-[#64748B] mt-2">
+            Estudiantes en 15 carreras
           </p>
         </div>
 
-        <div className="apple-card rounded-2xl p-4 relative overflow-hidden">
+        <div className="apple-card rounded-3xl p-5 relative overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#CD5700]" />
-          <div className="flex items-center justify-between mb-1 pl-2">
-            <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[#CD5700]">
-              DEMORA MANUAL
+          <div className="flex items-center justify-between pl-2 mb-2">
+            <span className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#CD5700]">
+              TRÁMITE EN VENTANILLA
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#CD5700]/10 text-[#CD5700] flex items-center justify-center">
-              <Clock size={16} />
-            </div>
+            <Clock size={18} className="text-[#CD5700]" />
           </div>
-          <div className="pl-2 text-[clamp(2rem,3.4vw,2.75rem)] font-black tracking-[-0.04em] text-[#CD5700] tabular-nums leading-none my-1">
+          <div className="pl-2 text-[clamp(2.6rem,4.4vw,3.6rem)] font-black tracking-[-0.045em] text-[#CD5700] tabular-nums leading-none">
             {dias} días
           </div>
-          <p className="pl-2 text-xs text-[#64748B] font-medium">
-            Espera acumulada frente a 5 días del plazo legal
+          <p className="pl-2 text-sm font-medium text-[#64748B] mt-2">
+            El reglamento solo da 5 días
           </p>
         </div>
 
-        <div className="apple-card rounded-2xl p-4 relative overflow-hidden">
+        <div className="apple-card rounded-3xl p-5 relative overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#059669]" />
-          <div className="flex items-center justify-between mb-1 pl-2">
-            <span className="text-[11px] font-bold tracking-[0.08em] uppercase text-[#059669]">
-              META CUANTITATIVA SIJAF
+          <div className="flex items-center justify-between pl-2 mb-2">
+            <span className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#059669]">
+              META CON SIJAF
             </span>
-            <div className="w-8 h-8 rounded-xl bg-[#059669]/10 text-[#059669] flex items-center justify-center">
-              <TrendingDown size={16} />
-            </div>
+            <TrendingDown size={18} className="text-[#059669]" />
           </div>
-          <div className="pl-2 text-[clamp(2rem,3.4vw,2.75rem)] font-black tracking-[-0.04em] text-[#059669] tabular-nums leading-none my-1">
+          <div className="pl-2 text-[clamp(2.6rem,4.4vw,3.6rem)] font-black tracking-[-0.045em] text-[#059669] tabular-nums leading-none">
             -{reduccion}%
           </div>
-          <p className="pl-2 text-xs text-[#64748B] font-medium">
-            Reducción en el tiempo total del trámite administrativo
+          <p className="pl-2 text-sm font-medium text-[#64748B] mt-2">
+            Menos tiempo de espera
           </p>
         </div>
       </div>
 
-      {/* Graphic Resource: Animated Timeline Comparison vs Legal Limit */}
-      <div className="apple-card rounded-2xl p-4 reveal-up reveal-d3">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#1E293B]">
-            Brecha Operativa vs. Límite Normativo RGEPA Art. 54
+      {/* Visual Timeline Comparison */}
+      <div className="apple-card rounded-3xl p-6 my-auto reveal-up reveal-d3">
+        <div className="flex items-center justify-between mb-5">
+          <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#1E293B]">
+            ¿Cuánto tarda un justificante?
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]">
-            <AlertTriangle size={12} />
-            +2 días fuera de plazo legal
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]">
+            <AlertTriangle size={13} />
+            Se pasa por 2 días
           </span>
         </div>
 
-        <div className="relative space-y-2.5">
-          {/* Vertical 5-day legal limit marker (5/7 ≈ 71.4%) */}
+        <div className="relative space-y-4">
           <div
-            className="hidden sm:block absolute top-0 bottom-0 border-l-2 border-dashed border-[#DC2626]/70 z-10 pointer-events-none"
-            style={{ left: 'calc(140px + (100% - 140px) * 0.714)' }}
+            className="hidden sm:block absolute -top-2 -bottom-2 border-l-2 border-dashed border-[#DC2626] z-10 pointer-events-none"
+            style={{ left: 'calc(130px + (100% - 130px) * 0.714)' }}
           >
-            <span className="absolute -top-5 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-bold shadow-xs">
-              Límite Legal: 5 días
+            <span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10.5px] font-bold">
+              Plazo máximo: 5 días
             </span>
           </div>
 
-          {/* Bar 1: Manual */}
-          <div className="flex items-center gap-3">
-            <span className="w-[130px] shrink-0 text-xs font-semibold text-[#475569]">
-              Trámite en papel
+          <div className="flex items-center gap-4">
+            <span className="w-[116px] shrink-0 text-xs font-bold text-[#475569]">
+              Hoy en papel
             </span>
-            <div className="flex-1 h-7 rounded-xl bg-[#F1F5F9] overflow-hidden relative">
+            <div className="flex-1 h-9 rounded-2xl bg-[#F1F5F9] overflow-hidden">
               <div
-                className="h-full rounded-xl bg-gradient-to-r from-[#CD5700] to-[#DC2626] bar-grow flex items-center justify-between px-3 text-white text-[11px] font-bold"
+                className="h-full rounded-2xl bg-gradient-to-r from-[#CD5700] to-[#DC2626] bar-grow flex items-center justify-end px-4 text-white text-xs font-extrabold"
                 style={{ width: '100%', animationDelay: '200ms' }}
               >
-                <span>20–30 min / dictamen en ventanilla</span>
-                <span>7 días</span>
+                7 días
               </div>
             </div>
           </div>
 
-          {/* Bar 2: SIJAF */}
-          <div className="flex items-center gap-3">
-            <span className="w-[130px] shrink-0 text-xs font-semibold text-[#059669]">
-              Con SIJAF (-70%)
+          <div className="flex items-center gap-4">
+            <span className="w-[116px] shrink-0 text-xs font-bold text-[#059669]">
+              Con SIJAF
             </span>
-            <div className="flex-1 h-7 rounded-xl bg-[#F1F5F9] overflow-hidden relative">
+            <div className="flex-1 h-9 rounded-2xl bg-[#F1F5F9] overflow-hidden">
               <div
-                className="h-full rounded-xl bg-gradient-to-r from-[#059669] to-[#10B981] bar-grow flex items-center justify-between px-3 text-white text-[11px] font-bold"
+                className="h-full rounded-2xl bg-gradient-to-r from-[#059669] to-[#10B981] bar-grow flex items-center justify-end px-4 text-white text-xs font-extrabold"
                 style={{ width: '30%', animationDelay: '350ms' }}
               >
-                <span>Registro digital</span>
-                <span>≤ 2 días</span>
+                Menos de 2 días
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom 2 Analytical Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 reveal-up reveal-d4">
-        <div className="apple-card rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#1E293B]/10 text-[#1E293B] flex items-center justify-center">
-                <FileWarning size={15} />
-              </div>
-              <h3 className="text-sm font-extrabold text-[#1E293B] tracking-tight">
-                Ineficiencia y Vulnerabilidad Operativa
-              </h3>
-            </div>
-            <ul className="space-y-2 text-[12.5px] text-[#334155] leading-snug">
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#1E293B] shrink-0" />
-                <span>
-                  <strong className="text-[#1E293B]">Ineficiencia operativa:</strong> 20 a 30 minutos por dictamen manual, generando hasta 7 días de espera en ventanilla física.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#1E293B] shrink-0" />
-                <span>
-                  <strong className="text-[#1E293B]">Vulnerabilidad del proceso:</strong> Gestión manual susceptible a recetas alteradas y extravío recurrente de documentos probatorios.
-                </span>
-              </li>
-            </ul>
+      {/* 3 Human Root-Cause Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 reveal-up reveal-d4">
+        <div className="apple-card rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-[#1E293B]/8 text-[#1E293B] flex items-center justify-center shrink-0">
+            <Timer size={18} />
           </div>
-          <p className="mt-2.5 pt-2 border-t border-[#E2E8F0] text-[11.5px] text-[#64748B]">
-            La saturación administrativa en periodos de evaluación crítica impide una dictaminación oportuna antes de que expire el derecho de apelación.
-          </p>
+          <div>
+            <div className="text-sm font-extrabold text-[#1E293B]">20–30 min por caso</div>
+            <div className="text-xs text-[#64748B]">Filas y revisión a mano</div>
+          </div>
         </div>
 
-        <div className="apple-card rounded-2xl p-4 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#CD5700]/12 text-[#CD5700] flex items-center justify-center">
-                <Scale size={15} />
-              </div>
-              <h3 className="text-sm font-extrabold text-[#CD5700] tracking-tight">
-                Impacto Legal y Académico en CUAltos
-              </h3>
-            </div>
-            <ul className="space-y-2 text-[12.5px] text-[#334155] leading-snug">
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#CD5700] shrink-0" />
-                <span>
-                  <strong className="text-[#1E293B]">Riesgo normativo estricto:</strong> El RGEPA Art. 54 impone un límite improrrogable de 5 días hábiles para justificar faltas.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#CD5700] shrink-0" />
-                <span>
-                  <strong className="text-[#1E293B]">Población afectada:</strong> 4,500 alumnos distribuidos en 15 carreras expuestos a reprobación por inasistencias no justificadas.
-                </span>
-              </li>
-            </ul>
+        <div className="apple-card rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-[#CD5700]/10 text-[#CD5700] flex items-center justify-center shrink-0">
+            <FileWarning size={18} />
           </div>
-          <div className="mt-2.5 px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center gap-2 text-[12px] font-semibold text-[#059669]">
-            <CheckCircle2 size={15} className="shrink-0" />
-            <span>
-              <strong>Meta SIJAF:</strong> Reducción del 70% en el tiempo total del trámite administrativo mediante registro digital inmediato.
-            </span>
+          <div>
+            <div className="text-sm font-extrabold text-[#1E293B]">Papel vulnerable</div>
+            <div className="text-xs text-[#64748B]">Recetas perdidas o alteradas</div>
+          </div>
+        </div>
+
+        <div className="apple-card rounded-2xl px-4 py-3.5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center shrink-0">
+            <Scale size={18} />
+          </div>
+          <div>
+            <div className="text-sm font-extrabold text-[#1E293B]">Plazo de 5 días</div>
+            <div className="text-xs text-[#64748B]">El alumno pierde su derecho</div>
           </div>
         </div>
       </div>
 
-      <SlideFooter caption="Figura 1. Contexto operativo CUAltos. Fuente: ERS SIJAF v1.0." />
+      <SlideFooter note="Reglamento UdeG · Art. 54" />
     </div>
   );
 }

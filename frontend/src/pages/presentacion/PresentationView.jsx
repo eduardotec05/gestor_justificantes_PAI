@@ -13,15 +13,15 @@ import SlideDimensiones from './slides/SlideDimensiones';
 import SlideCierre from './slides/SlideCierre';
 
 const SLIDES = [
-  { id: 'portada', title: 'Portada · SIJAF', tag: 'Inicio', Component: SlidePortada },
-  { id: 'diagnostico', title: 'Diagnóstico y Problemática', tag: 'RGEPA Art. 54', Component: SlideDiagnostico },
-  { id: 'alcance', title: 'Alcance y Requisitos Críticos', tag: 'RF-04 · 08 · 10', Component: SlideAlcance },
-  { id: 'arquitectura', title: 'Arquitectura en 4 Capas', tag: 'DEC-01', Component: SlideArquitectura },
-  { id: 'basedatos', title: 'Modelo Relacional 3FN y SQL', tag: 'PostgreSQL 16', Component: SlideBaseDatos },
-  { id: 'usabilidad', title: 'Validación de Usabilidad', tag: 'Paquete P06-F', Component: SlideUsabilidad },
-  { id: 'trazabilidad', title: 'Trazabilidad y Estimación', tag: 'Albrecht 1979', Component: SlideTrazabilidad },
-  { id: 'dimensiones', title: 'Dimensiones Institucionales', tag: 'DDS §7–§8', Component: SlideDimensiones },
-  { id: 'cierre', title: 'Transparencia y Cierre', tag: 'Sprint 1', Component: SlideCierre },
+  { id: 'portada', title: 'Bienvenida · SIJAF', tag: 'Inicio', Component: SlidePortada },
+  { id: 'diagnostico', title: 'El Problema Actual', tag: 'Contexto', Component: SlideDiagnostico },
+  { id: 'alcance', title: 'Qué Hace SIJAF', tag: 'Solución', Component: SlideAlcance },
+  { id: 'arquitectura', title: 'Cómo Funciona', tag: 'Tecnología', Component: SlideArquitectura },
+  { id: 'basedatos', title: 'Datos en MongoDB', tag: 'MongoDB', Component: SlideBaseDatos },
+  { id: 'usabilidad', title: 'Fácil en 3 Clics', tag: 'Experiencia', Component: SlideUsabilidad },
+  { id: 'trazabilidad', title: 'Calidad y Presupuesto', tag: 'Viabilidad', Component: SlideTrazabilidad },
+  { id: 'dimensiones', title: 'Privacidad y Cero Papel', tag: 'Impacto', Component: SlideDimensiones },
+  { id: 'cierre', title: 'Próximos Pasos', tag: 'Cierre', Component: SlideCierre },
 ];
 
 const ORB_POSITIONS = [
