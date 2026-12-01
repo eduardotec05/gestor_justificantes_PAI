@@ -122,21 +122,6 @@ export default function SlideCierre() {
             Equipo Code Wizards · CUAltos Universidad de Guadalajara
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={handleCopyRepo}
-          className="group flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-[#CD5700] border border-white/15 transition-all cursor-pointer shrink-0"
-          title="Copiar enlace del proyecto"
-        >
-          <GitBranch size={17} className="text-[#F1A46A] group-hover:text-white transition-colors" />
-          <span className="font-mono text-xs font-bold text-white">
-            github.com/CodeWizards/sijaf
-          </span>
-          <span className="text-slate-300 group-hover:text-white">
-            {copied ? <Check size={15} className="text-[#10B981]" /> : <Copy size={14} />}
-          </span>
-        </button>
       </div>
 
       <SlideFooter note="Gracias por su atención" />
