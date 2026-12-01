@@ -37,12 +37,12 @@ export default function SlideDiagnostico() {
           <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#CD5700]" />
           <div className="flex items-center justify-between pl-2 mb-2">
             <span className="text-[11px] font-bold tracking-[0.1em] uppercase text-[#CD5700]">
-              TRÁMITE EN VENTANILLA
+              TRÁMITE MANUAL
             </span>
             <Clock size={18} className="text-[#CD5700]" />
           </div>
-          <div className="pl-2 text-[clamp(2.6rem,4.4vw,3.6rem)] font-black tracking-[-0.045em] text-[#CD5700] tabular-nums leading-none">
-            {dias} días
+          <div className="pl-2 text-[clamp(2.2rem,3.6vw,2.9rem)] font-black tracking-[-0.04em] text-[#CD5700] leading-tight">
+            Tiempo 
           </div>
           <p className="pl-2 text-sm font-medium text-[#64748B] mt-2">
             El reglamento solo da 5 días
@@ -74,7 +74,7 @@ export default function SlideDiagnostico() {
           </span>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]">
             <AlertTriangle size={13} />
-            Se pasa por 2 días
+            Se puede pasar el plazo de 5 días
           </span>
         </div>
 
@@ -97,7 +97,7 @@ export default function SlideDiagnostico() {
                 className="h-full rounded-2xl bg-gradient-to-r from-[#CD5700] to-[#DC2626] bar-grow flex items-center justify-end px-4 text-white text-xs font-extrabold"
                 style={{ width: '100%', animationDelay: '200ms' }}
               >
-                7 días
+                7 días o más
               </div>
             </div>
           </div>

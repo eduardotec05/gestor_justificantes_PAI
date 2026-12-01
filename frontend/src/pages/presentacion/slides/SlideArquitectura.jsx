@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Monitor, Shield, Cpu, Database, ArrowDown, Users, Wallet, Sparkles } from 'lucide-react';
+import { Monitor, Shield, Cpu, Database, ArrowDown, Users, Sparkles } from 'lucide-react';
 import { SlideHeader, SlideFooter } from '../components/SlidePrimitives';
 
 const LAYERS = [
@@ -109,17 +109,14 @@ export default function SlideArquitectura() {
           })}
         </div>
 
-        {/* Right: Plain-Language Benefits */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-3.5 reveal-up reveal-d3">
-          <div className="apple-card-dark rounded-3xl p-5 text-white">
+        {/* Right: Plain-Language Benefits (Centrados verticalmente) */}
+        <div className="lg:col-span-5 flex flex-col justify-center gap-5 reveal-up reveal-d3">
+          <div className="apple-card-dark rounded-3xl p-6 text-white">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#F1A46A] mb-2">
               <Users size={14} /> CAPACIDAD EN HORAS PICO
             </div>
-            <div className="text-3xl font-black tracking-tight mb-1">
+            <div className="text-3xl font-black tracking-tight mb-2">
               150 a la vez
-            </div>
-            <div className="text-xs text-slate-300 mb-3">
-              Fluido incluso en semanas de exámenes
             </div>
             <div className="h-2 rounded-full bg-white/15 overflow-hidden">
               <div
@@ -130,23 +127,11 @@ export default function SlideArquitectura() {
           </div>
 
           <div className="apple-card rounded-3xl p-5">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#059669] mb-1">
-              <Wallet size={14} /> MUY BAJO COSTO
-            </div>
-            <div className="text-3xl font-black tracking-tight text-[#059669]">
-              $400–$600 <span className="text-sm font-bold text-[#64748B]">MXN/mes</span>
-            </div>
-            <div className="text-xs font-medium text-[#64748B] mt-1">
-              Un solo servidor fácil de cuidar por 3 personas
-            </div>
-          </div>
-
-          <div className="apple-card rounded-3xl p-4">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[#CD5700] mb-2">
               <Sparkles size={13} /> DISEÑO INTELIGENTE
             </div>
             <p className="text-xs font-semibold text-[#334155] leading-relaxed">
-              Todo vive en un sistema ordenado por módulos: sin costos inflados ni servidores innecesarios.
+              Todo vive en un sistema ordenado por módulos
             </p>
           </div>
         </div>

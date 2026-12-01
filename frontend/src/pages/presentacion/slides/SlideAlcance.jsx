@@ -25,9 +25,9 @@ const HIGHLIGHTS = [
   },
   {
     id: 'qr',
-    tag: 'PARA EL PROFESOR',
-    metric: 'Sin clave',
-    title: 'Validación por QR',
+    tag: 'PARA TODOS',
+    metric: 'RAPIDEZ',
+    title: 'PROCESO RÁPIDO Y SEGURO',
     sub: 'Escanea con el celular y listo',
     accent: '#059669',
     metricColor: '#059669',
@@ -48,9 +48,9 @@ export default function SlideAlcance() {
       {/* Cycle Flow Ribbon */}
       <div className="hidden sm:flex items-center justify-between px-6 py-3.5 rounded-2xl bg-[#1E293B] text-white shadow-md reveal-up reveal-d2">
         {[
-          { icon: UserCheck, label: '1. Estudiante', sub: 'Sube su receta' },
-          { icon: Clock, label: '2. Sistema', sub: 'Revisa los 5 días' },
-          { icon: FileCheck2, label: '3. Coordinación', sub: 'Aprueba en 1 clic' },
+          { icon: UserCheck, label: '1. Estudiante', sub: 'Envía solicitud' },
+          { icon: Clock, label: '2. Sistema', sub: 'Comunicación extremos' },
+          { icon: FileCheck2, label: '3. Coordinación', sub: 'Dictaminar solicitud' },
           { icon: QrCode, label: '4. Profesor', sub: 'Escanea el código QR' },
         ].map((step, i, arr) => {
           const Icon = step.icon;

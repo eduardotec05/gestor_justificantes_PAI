@@ -48,7 +48,7 @@ export default function SlidePortada({ onNext }) {
         </h1>
 
         <p className="text-[clamp(1.25rem,2.2vw,1.75rem)] font-semibold tracking-[-0.025em] text-[#334155] mb-2 reveal-up reveal-d3">
-          Justificantes académicos. Reinventados.
+          Sistema Interno de Jutificación Automatizada de Faltas.
         </p>
 
         <p className="text-sm font-medium text-[#64748B] mb-9 reveal-up reveal-d4">

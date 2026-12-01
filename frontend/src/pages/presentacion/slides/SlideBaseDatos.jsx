@@ -164,23 +164,7 @@ export default function SlideBaseDatos() {
             </div>
           </div>
 
-          <div className="apple-card-dark rounded-3xl p-4 text-white flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div>
-                <div className="text-2xl font-black leading-none text-[#10B981]">MongoDB</div>
-                <div className="text-[11px] text-slate-300 mt-0.5">Flexible y veloz</div>
-              </div>
-              <div className="w-[1px] h-8 bg-white/15" />
-              <div>
-                <div className="text-2xl font-black text-[#F1A46A] leading-none">&lt; 1 seg</div>
-                <div className="text-[11px] text-slate-300 mt-0.5">Búsqueda por folio</div>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 text-white">
-              <CheckCircle2 size={13} className="text-[#10B981]" />
-              En operación
-            </span>
-          </div>
+  
         </div>
       </div>
 
