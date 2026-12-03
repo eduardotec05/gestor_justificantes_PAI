@@ -41,11 +41,11 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install and build Frontend SPA (Subpath /sijaf)
+      - name: Install and build Frontend SPA (Subpath /app/sijaf)
         working-directory: ./frontend
         env:
-          VITE_BASE_PATH: /sijaf
-          VITE_API_URL: /sijaf/api/v1
+          VITE_BASE_PATH: /app/sijaf
+          VITE_API_URL: /app/sijaf/api/v1
         run: |
           npm ci
           npm run build

@@ -51,8 +51,8 @@ services:
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
       APP_ENV: ${APP_ENV:-production}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://apps.cualtos.udg.mx,http://apps.cualtos.udg.mx,http://localhost:8095}
-      FRONTEND_URL: ${FRONTEND_URL:-https://apps.cualtos.udg.mx/sijaf}
-      PUBLIC_BASE_PATH: ${PUBLIC_BASE_PATH:-/sijaf}
+      FRONTEND_URL: ${FRONTEND_URL:-https://apps.cualtos.udg.mx/app/sijaf}
+      PUBLIC_BASE_PATH: ${PUBLIC_BASE_PATH:-/app/sijaf}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-4}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-15}
@@ -90,8 +90,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_BASE_PATH: ${VITE_BASE_PATH:-/sijaf}
-        VITE_API_URL: ${VITE_API_URL:-/sijaf/api/v1}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/app/sijaf}
+        VITE_API_URL: ${VITE_API_URL:-/app/sijaf/api/v1}
     container_name: sijaf-frontend
     restart: unless-stopped
     depends_on:
@@ -102,7 +102,7 @@ services:
     networks:
       - sijaf_internal
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:80/sijaf/api/v1/health"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:80/app/sijaf/api/v1/health"]
       interval: 15s
       timeout: 5s
       retries: 5

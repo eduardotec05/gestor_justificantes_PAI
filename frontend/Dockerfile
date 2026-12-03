@@ -10,9 +10,9 @@ RUN npm ci
 # Copiar código fuente
 COPY . .
 
-# Argumentos de compilación para subruta de CUAltos (/sijaf)
-ARG VITE_BASE_PATH=/sijaf
-ARG VITE_API_URL=/sijaf/api/v1
+# Argumentos de compilación para subruta de CUAltos (/app/sijaf)
+ARG VITE_BASE_PATH=/app/sijaf
+ARG VITE_API_URL=/app/sijaf/api/v1
 ENV VITE_BASE_PATH=$VITE_BASE_PATH \
     VITE_API_URL=$VITE_API_URL
 

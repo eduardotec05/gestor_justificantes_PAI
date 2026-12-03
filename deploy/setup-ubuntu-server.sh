@@ -69,7 +69,7 @@ docker compose up -d --build --remove-orphans
 # 5. Esperar a que el backend esté saludable e inicializar coordinadores
 echo "⏳ Esperando a que la API responda healthcheck..."
 for i in $(seq 1 30); do
-    if curl -fsS http://127.0.0.1:8095/sijaf/api/v1/health > /dev/null 2>&1; then
+    if curl -fsS http://127.0.0.1:8095/app/sijaf/api/v1/health > /dev/null 2>&1; then
         echo "✅ Stack SIJAF saludable!"
         break
     fi
@@ -79,9 +79,10 @@ done
 echo "🌱 Inicializando cuentas de coordinadores de carrera..."
 docker compose exec -T backend python create_all_coords.py || true
 docker compose exec -T backend python seed.py || true
+docker compose exec -T backend python seed_admin.py || true
 
 echo "============================================================"
 echo " 🎉 SIJAF desplegado exitosamente en el puerto 8095"
-echo "    Healthcheck: http://127.0.0.1:8095/sijaf/api/v1/health"
-echo "    Web App:     http://127.0.0.1:8095/sijaf/"
+echo "    Healthcheck: http://127.0.0.1:8095/app/sijaf/api/v1/health"
+echo "    Web App:     http://127.0.0.1:8095/app/sijaf/"
 echo "============================================================"

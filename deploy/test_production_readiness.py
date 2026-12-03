@@ -28,7 +28,7 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 
-BASE_URL = os.environ.get("TEST_BASE_URL", "http://127.0.0.1:8095/sijaf")
+BASE_URL = os.environ.get("TEST_BASE_URL", "http://127.0.0.1:8095/app/sijaf")
 API_URL = f"{BASE_URL}/api/v1"
 
 
